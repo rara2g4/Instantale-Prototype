@@ -1,0 +1,181 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+
+[node name="Main" type="Control"]
+layout_mode = 3
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+script = ExtResource("1_main")
+
+[node name="MarginContainer" type="MarginContainer" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 16
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 16
+
+[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+layout_mode = 2
+theme_override_constants/separation = 12
+
+[node name="TitleLabel" type="Label" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+text = "Instantale Prototype"
+theme_override_font_sizes/font_size = 24
+
+[node name="StatsPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+
+[node name="StatsMargin" type="MarginContainer" parent="MarginContainer/RootVBox/StatsPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="StatsGrid" type="GridContainer" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin"]
+layout_mode = 2
+columns = 2
+theme_override_constants/h_separation = 24
+theme_override_constants/v_separation = 8
+
+[node name="HPLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "HP: 20"
+
+[node name="GoldLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Gold: 0"
+
+[node name="LocationLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Location: はじまりの村"
+
+[node name="InventoryLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Inventory: なし"
+autowrap_mode = 3
+
+[node name="PlayerStatusLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "状態: 通常"
+
+[node name="AreaAlertLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "警戒: 平穏"
+
+[node name="VillageReputationLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "評判: 0"
+
+[node name="DebugRulesPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DebugRulesMargin" type="MarginContainer" parent="MarginContainer/RootVBox/DebugRulesPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="DebugRulesVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/DebugRulesPanel/DebugRulesMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DebugRulesTitle" type="Label" parent="MarginContainer/RootVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
+layout_mode = 2
+text = "適用中の場所ルール"
+
+[node name="DebugRulesText" type="Label" parent="MarginContainer/RootVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 3
+
+[node name="LogPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="LogMargin" type="MarginContainer" parent="MarginContainer/RootVBox/LogPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 12
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 12
+
+[node name="LogView" type="RichTextLabel" parent="MarginContainer/RootVBox/LogPanel/LogMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_vertical = 3
+bbcode_enabled = false
+scroll_active = true
+scroll_following = true
+selection_enabled = true
+
+[node name="ChoicesPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="ChoicesMargin" type="MarginContainer" parent="MarginContainer/RootVBox/ChoicesPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 12
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 12
+theme_override_constants/margin_bottom = 10
+
+[node name="ChoicesVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/ChoicesPanel/ChoicesMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="ChoicesTitle" type="Label" parent="MarginContainer/RootVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
+layout_mode = 2
+text = "次の行動候補"
+
+[node name="ChoicesContainer" type="VBoxContainer" parent="MarginContainer/RootVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="InputRow" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="InputLine" type="LineEdit" parent="MarginContainer/RootVBox/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
+placeholder_text = "何をする？"
+
+[node name="SendButton" type="Button" parent="MarginContainer/RootVBox/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "送信"
+
+[node name="SaveButton" type="Button" parent="MarginContainer/RootVBox/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Save"
+
+[node name="LoadButton" type="Button" parent="MarginContainer/RootVBox/InputRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "Load"
