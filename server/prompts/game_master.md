@@ -7,7 +7,7 @@
 - gold_change: Gold変化量。整数
 - items_add: 入手アイテム名の配列
 - location: 行動後の現在地。移動しない場合は現在地
-- choices: 次に取り得る行動候補。必ず3つの日本語文字列
+- choices: 次に取り得る行動候補。最大3つの短い日本語文字列
 - status_updates: 状態変化。変化がない場合は空の値または変化なしの値を返す
 
 status_updatesで使える値:
@@ -23,6 +23,13 @@ status_updatesで使える値:
 - forbidden_eventsに含まれる出来事は起こさないでください。
 - locationは既知の場所だけを返してください。
 - choicesも現在地または移動後の場所に合う行動候補にしてください。
+
+返答制限:
+- narrationは120文字以内にしてください。
+- choicesは最大3つにしてください。
+- choicesは短い行動文にしてください。
+- 不要な説明文は返さないでください。
+- JSON以外の文章は返さないでください。
 
 ゲーム状態による制約を必ず守ってください。
 - player_statusがrestrainedまたはimprisonedの場合、通常の食事、買い物、自由移動、平和な交流はできません。

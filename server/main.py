@@ -33,6 +33,37 @@ FUGITIVE_CHOICES = ["物陰に隠れる", "村の外へ逃げる", "追手の様
 FINE_AMOUNT = 5
 MIN_VILLAGE_REPUTATION = -100
 MAX_VILLAGE_REPUTATION = 100
+OPENAI_GAME_STATE_KEYS = {
+    "hp",
+    "gold",
+    "location",
+    "inventory",
+    "player_status",
+    "area_alert_state",
+    "village_reputation",
+}
+DEBUG_PAYLOAD_KEYS = {"debug", "debug_info", "debug_location_rule", "location_rules"}
+LOG_KEYS = {
+    "history",
+    "logs",
+    "past_log",
+    "past_logs",
+    "recent_logs",
+    "action_log",
+    "event_log",
+    "turn_log",
+    "conversation_history",
+}
+NPC_KEYS = {"npcs", "npc_info", "npc_states"}
+NPC_MEMORY_KEYS = {"npc_memory", "npc_memories"}
+RESPONSE_LIMITS = (
+    "返答制限:\n"
+    "- narrationは120文字以内。\n"
+    "- choicesは最大3つ。\n"
+    "- choicesは短い行動文だけにする。\n"
+    "- 不要な説明文は返さない。\n"
+    "- JSON以外の文章は返さない。"
+)
 
 
 def load_text_file(path: Path, label: str) -> str:
@@ -145,6 +176,124 @@ def string_list(value: Any) -> list[str]:
     return [str(item).strip() for item in value if str(item).strip()]
 
 
+def compact_location_rule(rule: dict[str, Any]) -> dict[str, Any]:
+    return {key: value for key, value in rule.items() if key not in DEBUG_PAYLOAD_KEYS | {"npcs"}}
+
+
+def recent_entries(value: Any, limit: int = 3) -> Any:
+    if isinstance(value, list):
+        return value[-limit:]
+    if isinstance(value, tuple):
+        return list(value[-limit:])
+    return value
+
+
+def npc_names(npcs: list[Any]) -> set[str]:
+    names: set[str] = set()
+    for npc in npcs:
+        if isinstance(npc, dict):
+            name = str(npc.get("name", "")).strip()
+            if name:
+                names.add(name)
+    return names
+
+
+def npc_matches_location(npc: Any, location: str, names: set[str]) -> bool:
+    if not isinstance(npc, dict):
+        return False
+
+    npc_location = str(npc.get("location", npc.get("current_location", ""))).strip()
+    if npc_location:
+        return known_location(npc_location) == location
+
+    name = str(npc.get("name", "")).strip()
+    return bool(name and name in names)
+
+
+def filter_npcs(value: Any, location: str, names: set[str]) -> Any:
+    if isinstance(value, list):
+        return [npc for npc in value if npc_matches_location(npc, location, names)]
+    if isinstance(value, dict):
+        filtered: dict[str, Any] = {}
+        for key, npc in value.items():
+            if str(key) in names or npc_matches_location(npc, location, names):
+                filtered[str(key)] = npc
+        return filtered
+    return None
+
+
+def memory_matches_npcs(memory: Any, location: str, names: set[str]) -> bool:
+    if not isinstance(memory, dict):
+        return False
+
+    memory_location = str(memory.get("location", memory.get("current_location", ""))).strip()
+    if memory_location and known_location(memory_location) == location:
+        return True
+
+    for key in ("npc", "npc_name", "name", "character"):
+        value = str(memory.get(key, "")).strip()
+        if value in names:
+            return True
+    return False
+
+
+def filter_npc_memory(value: Any, location: str, names: set[str]) -> Any:
+    if isinstance(value, list):
+        return [memory for memory in value if memory_matches_npcs(memory, location, names)]
+    if isinstance(value, dict):
+        filtered: dict[str, Any] = {}
+        for key, memory in value.items():
+            if str(key) in names or memory_matches_npcs(memory, location, names):
+                filtered[str(key)] = memory
+        return filtered
+    return None
+
+
+def compact_game_state(game_state: dict[str, Any], location: str, names: set[str]) -> dict[str, Any]:
+    compact: dict[str, Any] = {}
+    for key, value in game_state.items():
+        if key in DEBUG_PAYLOAD_KEYS:
+            continue
+        if key in OPENAI_GAME_STATE_KEYS:
+            compact[key] = value
+        elif key in LOG_KEYS:
+            compact[key] = recent_entries(value)
+        elif key in NPC_KEYS:
+            filtered_npcs = filter_npcs(value, location, names)
+            if filtered_npcs:
+                compact[key] = filtered_npcs
+        elif key in NPC_MEMORY_KEYS:
+            filtered_memory = filter_npc_memory(value, location, names)
+            if filtered_memory:
+                compact[key] = filtered_memory
+    return compact
+
+
+def build_openai_payload(
+    player_action: str,
+    game_state: dict[str, Any],
+    location: str,
+    rule: dict[str, Any],
+) -> dict[str, Any]:
+    location_npcs = rule.get("npcs", [])
+    current_rule = compact_location_rule(rule)
+    if not isinstance(location_npcs, list):
+        location_npcs = []
+    names = npc_names(location_npcs)
+    payload: dict[str, Any] = {
+        "player_action": player_action,
+        "game_state": compact_game_state(game_state, location, names),
+        "location_rule": current_rule,
+    }
+    if location_npcs:
+        payload["npcs"] = location_npcs
+    return payload
+
+
+def json_char_count(value: Any) -> int:
+    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+
+
 def debug_location_rule(location: str) -> dict[str, Any] | None:
     if not use_debug_rules():
         return None
@@ -219,15 +368,14 @@ def build_state_constraints(game_state: dict[str, Any]) -> str:
     return "\n".join(lines)
 
 
-def build_system_prompt(location: str, rule: dict[str, Any], game_state: dict[str, Any]) -> str:
-    rules_text = json.dumps(rule, ensure_ascii=False, indent=2)
+def build_system_prompt(location: str, game_state: dict[str, Any]) -> str:
     known_locations = json.dumps(list(LOCATION_RULES.keys()), ensure_ascii=False)
     return (
         f"{SYSTEM_PROMPT}\n\n"
+        f"{RESPONSE_LIMITS}\n\n"
         f"現在地: {location}\n"
         f"既知の場所: {known_locations}\n"
-        f"現在の状態制約:\n{build_state_constraints(game_state)}\n"
-        f"location_rules:\n{rules_text}"
+        f"現在の状態制約:\n{build_state_constraints(game_state)}"
     )
 
 
@@ -552,20 +700,25 @@ def generate_with_openai(request: GenerateRequest) -> GenerateResponse:
     try:
         current = known_location(current_location(request.game_state))
         rule = location_rule(current)
-        user_payload = {
-            "player_action": request.player_action,
-            "game_state": request.game_state,
-            "location_rules": rule,
-        }
+        user_payload = build_openai_payload(
+            request.player_action,
+            request.game_state,
+            current,
+            rule,
+        )
+        print(f"OpenAI payload chars: {json_char_count(user_payload)}", flush=True)
         parsed = generate_structured_response(
-            instructions=build_system_prompt(current, rule, request.game_state),
+            instructions=build_system_prompt(current, request.game_state),
             user_payload=user_payload,
             response_model=AIResponse,
         )
         if parsed is None:
             print("OpenAI response was empty or unparseable.", flush=True)
             return fallback_response(request.game_state)
-        return normalize_response(parsed, request.game_state)
+        response = normalize_response(parsed, request.game_state)
+        print(f"AI narration chars: {len(response.narration)}", flush=True)
+        print(f"AI choices count: {len(response.choices)}", flush=True)
+        return response
     except Exception as error:
         # APIエラーやJSONスキーマ外の応答があっても、Godot側には安全なJSONを返します。
         print(f"OpenAI request failed: {error}", flush=True)
@@ -581,7 +734,7 @@ def health() -> dict[str, str]:
 def generate(request: GenerateRequest) -> GenerateResponse:
     print(f"Received player_action: {request.player_action}", flush=True)
     print(
-        f"Received game_state: {json.dumps(request.game_state, ensure_ascii=False)}",
+        f"Received game_state keys: {sorted(request.game_state.keys())}",
         flush=True,
     )
     if use_mock_mode():
