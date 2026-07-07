@@ -1,6 +1,7 @@
-[gd_scene load_steps=2 format=3]
+[gd_scene load_steps=3 format=3]
 
 [ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
+[ext_resource type="Theme" path="res://themes/retro_rpg_theme.tres" id="2_theme"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -9,9 +10,20 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
+theme = ExtResource("2_theme")
 script = ExtResource("1_main")
 
-[node name="MarginContainer" type="MarginContainer" parent="."]
+[node name="Background" type="ColorRect" parent="."]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0, 0, 0, 1)
+
+[node name="MainMargin" type="MarginContainer" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
@@ -23,159 +35,413 @@ theme_override_constants/margin_top = 16
 theme_override_constants/margin_right = 16
 theme_override_constants/margin_bottom = 16
 
-[node name="RootVBox" type="VBoxContainer" parent="MarginContainer"]
+[node name="MainHBox" type="HBoxContainer" parent="MainMargin"]
 layout_mode = 2
-theme_override_constants/separation = 12
+theme_override_constants/separation = 16
 
-[node name="TitleLabel" type="Label" parent="MarginContainer/RootVBox"]
+[node name="LeftGameArea" type="VBoxContainer" parent="MainMargin/MainHBox"]
 layout_mode = 2
-text = "Instantale Prototype"
-theme_override_font_sizes/font_size = 24
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 16
 
-[node name="StatsPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
-layout_mode = 2
-
-[node name="StatsMargin" type="MarginContainer" parent="MarginContainer/RootVBox/StatsPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
-
-[node name="StatsGrid" type="GridContainer" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin"]
-layout_mode = 2
-columns = 2
-theme_override_constants/h_separation = 24
-theme_override_constants/v_separation = 8
-
-[node name="HPLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "HP: 20"
-
-[node name="GoldLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Gold: 0"
-
-[node name="LocationLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Location: はじまりの村"
-
-[node name="InventoryLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "Inventory: なし"
-autowrap_mode = 3
-
-[node name="PlayerStatusLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "状態: 通常"
-
-[node name="AreaAlertLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "警戒: 平穏"
-
-[node name="VillageReputationLabel" type="Label" parent="MarginContainer/RootVBox/StatsPanel/StatsMargin/StatsGrid"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "評判: 0"
-
-[node name="DebugRulesPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="DebugRulesMargin" type="MarginContainer" parent="MarginContainer/RootVBox/DebugRulesPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
-
-[node name="DebugRulesVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/DebugRulesPanel/DebugRulesMargin"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="DebugRulesTitle" type="Label" parent="MarginContainer/RootVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
-layout_mode = 2
-text = "適用中の場所ルール"
-
-[node name="DebugRulesText" type="Label" parent="MarginContainer/RootVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = ""
-autowrap_mode = 3
-
-[node name="LogPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+[node name="SceneWindow" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea"]
 layout_mode = 2
 size_flags_vertical = 3
+custom_minimum_size = Vector2(0, 320)
 
-[node name="LogMargin" type="MarginContainer" parent="MarginContainer/RootVBox/LogPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 12
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 12
-
-[node name="LogView" type="RichTextLabel" parent="MarginContainer/RootVBox/LogPanel/LogMargin"]
+[node name="SceneDisplayArea" type="Control" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow"]
 unique_name_in_owner = true
 layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+clip_contents = true
+
+[node name="SceneBackdrop" type="ColorRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+color = Color(0.0313726, 0.0784314, 0.156863, 1)
+
+[node name="BackgroundTextureRect" type="TextureRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+expand_mode = 1
+stretch_mode = 6
+
+[node name="SceneMessageLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 10
+anchor_right = 1.0
+offset_left = 24.0
+offset_top = 20.0
+offset_right = -24.0
+offset_bottom = 58.0
+grow_horizontal = 2
+text = "SCENE"
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="SceneOverlayLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -320.0
+offset_top = -48.0
+offset_right = 320.0
+offset_bottom = 48.0
+grow_horizontal = 2
+grow_vertical = 2
+text = "はじまりの村 背景"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(1, 1, 1, 1)
+theme_override_font_sizes/font_size = 30
+
+[node name="ActorLayer" type="Control" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+unique_name_in_owner = true
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+mouse_filter = 2
+
+[node name="SpeakerTextureRect" type="TextureRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 6
+anchor_left = 1.0
+anchor_top = 0.5
+anchor_right = 1.0
+anchor_bottom = 0.5
+offset_left = -500.0
+offset_top = -240.0
+offset_right = -80.0
+offset_bottom = 240.0
+grow_horizontal = 0
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyTextureRect" type="TextureRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -220.0
+offset_top = -220.0
+offset_right = 220.0
+offset_bottom = 220.0
+grow_horizontal = 2
+grow_vertical = 2
+expand_mode = 1
+stretch_mode = 5
+
+[node name="EnemyPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -240.0
+offset_top = -96.0
+offset_right = 240.0
+offset_bottom = 96.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="EnemyPanelMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer/EnemyPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="EnemyDisplayLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer/EnemyPanel/EnemyPanelMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ENEMY"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+theme_override_font_sizes/font_size = 28
+
+[node name="GameClearPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 1
+anchors_preset = 8
+anchor_left = 0.5
+anchor_top = 0.5
+anchor_right = 0.5
+anchor_bottom = 0.5
+offset_left = -360.0
+offset_top = -88.0
+offset_right = 360.0
+offset_bottom = 88.0
+grow_horizontal = 2
+grow_vertical = 2
+
+[node name="GameClearMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/GameClearPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 20
+theme_override_constants/margin_top = 18
+theme_override_constants/margin_right = 20
+theme_override_constants/margin_bottom = 18
+
+[node name="GameClearLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/GameClearPanel/GameClearMargin"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "GAME CLEAR\n魔王は倒れ、物語は完結した。"
+horizontal_alignment = 1
+vertical_alignment = 1
+autowrap_mode = 3
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+theme_override_font_sizes/font_size = 32
+
+[node name="TextWindow" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 320)
+
+[node name="TextMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="TextVBox" type="VBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin"]
+layout_mode = 2
+theme_override_constants/separation = 10
+
+[node name="TextTitle" type="Label" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
+layout_mode = 2
+text = "MESSAGE"
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+
+[node name="LogView" type="RichTextLabel" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+custom_minimum_size = Vector2(0, 96)
 size_flags_vertical = 3
 bbcode_enabled = false
 scroll_active = true
 scroll_following = true
 selection_enabled = true
 
-[node name="ChoicesPanel" type="PanelContainer" parent="MarginContainer/RootVBox"]
+[node name="ChoicesPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
 unique_name_in_owner = true
 visible = false
 layout_mode = 2
 
-[node name="ChoicesMargin" type="MarginContainer" parent="MarginContainer/RootVBox/ChoicesPanel"]
+[node name="ChoicesMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel"]
 layout_mode = 2
-theme_override_constants/margin_left = 12
-theme_override_constants/margin_top = 10
-theme_override_constants/margin_right = 12
-theme_override_constants/margin_bottom = 10
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
 
-[node name="ChoicesVBox" type="VBoxContainer" parent="MarginContainer/RootVBox/ChoicesPanel/ChoicesMargin"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="ChoicesTitle" type="Label" parent="MarginContainer/RootVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
-layout_mode = 2
-text = "次の行動候補"
-
-[node name="ChoicesContainer" type="VBoxContainer" parent="MarginContainer/RootVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
-unique_name_in_owner = true
+[node name="ChoicesVBox" type="VBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel/ChoicesMargin"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="InputRow" type="HBoxContainer" parent="MarginContainer/RootVBox"]
+[node name="ChoicesTitle" type="Label" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
+layout_mode = 2
+text = "COMMAND"
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+
+[node name="ChoicesContainer" type="HBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
+unique_name_in_owner = true
 layout_mode = 2
 theme_override_constants/separation = 8
 
-[node name="InputLine" type="LineEdit" parent="MarginContainer/RootVBox/InputRow"]
+[node name="InputPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(0, 56)
+
+[node name="InputMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 8
+
+[node name="InputRow" type="HBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin"]
+layout_mode = 2
+theme_override_constants/separation = 8
+
+[node name="PromptLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
+layout_mode = 2
+text = ">"
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+theme_override_font_sizes/font_size = 22
+
+[node name="InputLine" type="LineEdit" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
 unique_name_in_owner = true
 layout_mode = 2
 size_flags_horizontal = 3
-placeholder_text = "何をする？"
+placeholder_text = "行動を入力"
 
-[node name="SendButton" type="Button" parent="MarginContainer/RootVBox/InputRow"]
+[node name="SendButton" type="Button" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "送信"
+custom_minimum_size = Vector2(96, 0)
+text = "決定"
 
-[node name="SaveButton" type="Button" parent="MarginContainer/RootVBox/InputRow"]
+[node name="SaveButton" type="Button" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Save"
+custom_minimum_size = Vector2(88, 0)
+text = "SAVE"
 
-[node name="LoadButton" type="Button" parent="MarginContainer/RootVBox/InputRow"]
+[node name="LoadButton" type="Button" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "Load"
+custom_minimum_size = Vector2(88, 0)
+text = "LOAD"
+
+[node name="StatusWindow" type="PanelContainer" parent="MainMargin/MainHBox"]
+layout_mode = 2
+custom_minimum_size = Vector2(392, 0)
+size_flags_vertical = 3
+
+[node name="StatusMargin" type="MarginContainer" parent="MainMargin/MainHBox/StatusWindow"]
+layout_mode = 2
+theme_override_constants/margin_left = 16
+theme_override_constants/margin_top = 14
+theme_override_constants/margin_right = 16
+theme_override_constants/margin_bottom = 14
+
+[node name="StatusScroll" type="ScrollContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+horizontal_scroll_mode = 0
+
+[node name="StatusVBox" type="VBoxContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_constants/separation = 12
+
+[node name="StatusTitle" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+layout_mode = 2
+text = "STATUS"
+horizontal_alignment = 1
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+theme_override_font_sizes/font_size = 24
+
+[node name="LocationLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "LOC: はじまりの村"
+autowrap_mode = 3
+
+[node name="HPLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "HP: 20 / 20"
+
+[node name="GoldLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "GOLD: 0"
+
+[node name="InventoryLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ITEM: なし"
+autowrap_mode = 3
+
+[node name="PlayerStatusLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "STATUS: 通常"
+
+[node name="AreaAlertLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ALERT: 平穏"
+
+[node name="VillageReputationLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "REP: 0"
+
+[node name="PlayerStatsLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ATK/DEF/SPD: 3 / 1 / 1"
+
+[node name="CurrentEnemyLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ENEMY: なし"
+autowrap_mode = 3
+
+[node name="EncounterLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ENCOUNTER: なし"
+autowrap_mode = 3
+
+[node name="GameClearStatusLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "CLEAR: NO"
+theme_override_colors/font_color = Color(0.62, 0.62, 0.62, 1)
+
+[node name="DebugRulesPanel" type="PanelContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+
+[node name="DebugRulesMargin" type="MarginContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel"]
+layout_mode = 2
+theme_override_constants/margin_left = 8
+theme_override_constants/margin_top = 8
+theme_override_constants/margin_right = 8
+theme_override_constants/margin_bottom = 8
+
+[node name="DebugRulesVBox" type="VBoxContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel/DebugRulesMargin"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="DebugRulesTitle" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
+layout_mode = 2
+text = "RULE DEBUG"
+theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
+
+[node name="DebugRulesText" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = ""
+autowrap_mode = 3
+theme_override_font_sizes/font_size = 15

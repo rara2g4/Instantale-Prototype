@@ -9,6 +9,39 @@ DEFAULT_MODEL = "gpt-5.5"
 ResponseModel = TypeVar("ResponseModel", bound=BaseModel)
 
 
+def _usage_field(usage: Any, field_name: str) -> int | None:
+    if usage is None:
+        return None
+    if isinstance(usage, dict):
+        value = usage.get(field_name)
+    else:
+        value = getattr(usage, field_name, None)
+
+    if value is None:
+        return None
+    try:
+        return int(value)
+    except (TypeError, ValueError):
+        return None
+
+
+def _log_usage(usage: Any) -> None:
+    input_tokens = _usage_field(usage, "input_tokens")
+    output_tokens = _usage_field(usage, "output_tokens")
+    total_tokens = _usage_field(usage, "total_tokens")
+    if input_tokens is None or output_tokens is None or total_tokens is None:
+        print("OpenAI usage unavailable", flush=True)
+        return
+
+    print(
+        "OpenAI usage: "
+        f"input_tokens={input_tokens} "
+        f"output_tokens={output_tokens} "
+        f"total_tokens={total_tokens}",
+        flush=True,
+    )
+
+
 def generate_structured_response(
     *,
     instructions: str,
@@ -27,4 +60,5 @@ def generate_structured_response(
         input=json.dumps(user_payload, ensure_ascii=False),
         text_format=response_model,
     )
+    _log_usage(getattr(response, "usage", None))
     return response.output_parsed

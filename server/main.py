@@ -1,4 +1,3 @@
-import json
 import os
 from pathlib import Path
 from typing import Any
@@ -6,8 +5,38 @@ from typing import Any
 from dotenv import load_dotenv
 from fastapi import FastAPI
 
-from app.schemas import AIResponse, GenerateRequest, GenerateResponse, StatusUpdates
+from app.schemas import (
+    AIResponse,
+    BattleNarrationResponse,
+    GenerateRequest,
+    GenerateResponse,
+    StatusUpdates,
+)
+from app.repositories.rule_loader import load_enemy_rules, load_location_rules, load_status_rules
+from app.services.combat_service import (
+    battle_choices,
+    current_enemy,
+    existing_battle_result,
+    int_stat,
+    mock_battle_narration,
+)
+from app.services.encounter_service import (
+    current_encounter_state,
+    encounter_choices,
+    resolve_encounter_action,
+)
+from app.services.mock_generation_service import (
+    MockGenerationConfig,
+    generate_mock_battle_response,
+    generate_mock_response,
+)
 from app.services.openai_service import generate_structured_response
+from app.services.payload_builder import build_openai_payload, json_char_count
+from app.services.prompt_builder import (
+    build_battle_narration_prompt,
+    build_system_prompt,
+    load_system_prompt,
+)
 
 BASE_DIR = Path(__file__).resolve().parent
 
@@ -18,112 +47,19 @@ app = FastAPI(title="Instantale AI Server")
 DEFAULT_LOCATION = "はじまりの村"
 SYSTEM_PROMPT_PATH = BASE_DIR / "prompts" / "game_master.md"
 LOCATION_RULES_PATH = BASE_DIR / "data" / "location_rules.json"
-LOCATION_RULE_REQUIRED_KEYS = {
-    "allowed_topics",
-    "possible_events",
-    "danger_level",
-    "forbidden_events",
-}
-PLAYER_STATUSES = {"normal", "hostile", "restrained", "imprisoned", "fugitive", "combat", "dead"}
+STATUS_RULES_PATH = BASE_DIR / "data" / "status_rules.json"
+ENEMY_RULES_PATH = BASE_DIR / "data" / "enemy_rules.json"
 AREA_ALERT_STATES = {"calm", "suspicious", "hostile"}
-RESTRICTED_PLAYER_STATUSES = {"restrained", "imprisoned"}
-RESTRAINED_CHOICES = ["弁明する", "大人しく従う", "逃げようとする"]
-IMPRISONED_CHOICES = ["大人しく裁きを待つ", "罰金を払う", "脱獄を試みる"]
-FUGITIVE_CHOICES = ["物陰に隠れる", "村の外へ逃げる", "追手の様子を見る"]
 FINE_AMOUNT = 5
 MIN_VILLAGE_REPUTATION = -100
 MAX_VILLAGE_REPUTATION = 100
-OPENAI_GAME_STATE_KEYS = {
-    "hp",
-    "gold",
-    "location",
-    "inventory",
-    "player_status",
-    "area_alert_state",
-    "village_reputation",
-}
-DEBUG_PAYLOAD_KEYS = {"debug", "debug_info", "debug_location_rule", "location_rules"}
-LOG_KEYS = {
-    "history",
-    "logs",
-    "past_log",
-    "past_logs",
-    "recent_logs",
-    "action_log",
-    "event_log",
-    "turn_log",
-    "conversation_history",
-}
-NPC_KEYS = {"npcs", "npc_info", "npc_states"}
-NPC_MEMORY_KEYS = {"npc_memory", "npc_memories"}
-RESPONSE_LIMITS = (
-    "返答制限:\n"
-    "- narrationは120文字以内。\n"
-    "- choicesは最大3つ。\n"
-    "- choicesは短い行動文だけにする。\n"
-    "- 不要な説明文は返さない。\n"
-    "- JSON以外の文章は返さない。"
-)
 
 
-def load_text_file(path: Path, label: str) -> str:
-    try:
-        text = path.read_text(encoding="utf-8").strip()
-    except FileNotFoundError as error:
-        raise RuntimeError(f"{label} file was not found: {path}") from error
-    except OSError as error:
-        raise RuntimeError(f"{label} file could not be read: {path}: {error}") from error
-
-    if not text:
-        raise RuntimeError(f"{label} file is empty: {path}")
-    return text
-
-
-def load_json_file(path: Path, label: str) -> Any:
-    try:
-        return json.loads(path.read_text(encoding="utf-8"))
-    except FileNotFoundError as error:
-        raise RuntimeError(f"{label} file was not found: {path}") from error
-    except json.JSONDecodeError as error:
-        raise RuntimeError(
-            f"{label} file contains invalid JSON: {path}: "
-            f"{error.msg} at line {error.lineno}, column {error.colno}"
-        ) from error
-    except OSError as error:
-        raise RuntimeError(f"{label} file could not be read: {path}: {error}") from error
-
-
-def load_location_rules(path: Path) -> dict[str, dict[str, Any]]:
-    raw_rules = load_json_file(path, "location_rules")
-    if not isinstance(raw_rules, dict):
-        raise RuntimeError(f"location_rules must be a JSON object: {path}")
-
-    rules: dict[str, dict[str, Any]] = {}
-    for location, rule in raw_rules.items():
-        location_name = str(location).strip()
-        if not location_name:
-            raise RuntimeError(f"location_rules contains an empty location name: {path}")
-        if not isinstance(rule, dict):
-            raise RuntimeError(f"location_rules['{location_name}'] must be an object: {path}")
-
-        missing_keys = LOCATION_RULE_REQUIRED_KEYS - set(rule.keys())
-        if missing_keys:
-            missing_text = ", ".join(sorted(missing_keys))
-            raise RuntimeError(
-                f"location_rules['{location_name}'] is missing required keys: {missing_text}"
-            )
-
-        rules[location_name] = rule
-
-    if DEFAULT_LOCATION not in rules:
-        raise RuntimeError(
-            f"location_rules must include the default location '{DEFAULT_LOCATION}': {path}"
-        )
-    return rules
-
-
-SYSTEM_PROMPT = load_text_file(SYSTEM_PROMPT_PATH, "system prompt")
-LOCATION_RULES = load_location_rules(LOCATION_RULES_PATH)
+SYSTEM_PROMPT = load_system_prompt(SYSTEM_PROMPT_PATH)
+LOCATION_RULES = load_location_rules(LOCATION_RULES_PATH, DEFAULT_LOCATION)
+STATUS_RULES = load_status_rules(STATUS_RULES_PATH)
+ENEMY_RULES = load_enemy_rules(ENEMY_RULES_PATH)
+PLAYER_STATUSES = set(STATUS_RULES.keys())
 
 
 def use_mock_mode() -> bool:
@@ -134,6 +70,17 @@ def use_mock_mode() -> bool:
 def use_debug_rules() -> bool:
     value = os.getenv("DEBUG_RULES", "false").strip().lower()
     return value in {"1", "true", "yes", "on"}
+
+
+def mock_generation_config() -> MockGenerationConfig:
+    return MockGenerationConfig(
+        default_location=DEFAULT_LOCATION,
+        location_rules=LOCATION_RULES,
+        status_rules=STATUS_RULES,
+        enemy_rules=ENEMY_RULES,
+        debug_rules_enabled=use_debug_rules(),
+        fine_amount=FINE_AMOUNT,
+    )
 
 
 def current_location(game_state: dict[str, Any]) -> str:
@@ -151,7 +98,16 @@ def location_rule(location: str) -> dict[str, Any]:
 
 def player_status(game_state: dict[str, Any]) -> str:
     value = str(game_state.get("player_status", "normal")).strip().lower()
+    if int_stat(game_state, "hp", 1) <= 0:
+        return "dead"
+    if value != "dead" and current_enemy(game_state) is not None:
+        return "combat"
     return value if value in PLAYER_STATUSES else "normal"
+
+
+def status_rule(status: str) -> dict[str, Any]:
+    safe_status = status if status in STATUS_RULES else "normal"
+    return STATUS_RULES[safe_status]
 
 
 def area_alert_state(game_state: dict[str, Any]) -> str:
@@ -166,6 +122,10 @@ def village_reputation(game_state: dict[str, Any]) -> int:
         return 0
 
 
+def game_clear(game_state: dict[str, Any]) -> bool:
+    return bool(game_state.get("game_clear", False))
+
+
 def clamp_reputation(value: int) -> int:
     return max(MIN_VILLAGE_REPUTATION, min(MAX_VILLAGE_REPUTATION, value))
 
@@ -176,122 +136,69 @@ def string_list(value: Any) -> list[str]:
     return [str(item).strip() for item in value if str(item).strip()]
 
 
-def compact_location_rule(rule: dict[str, Any]) -> dict[str, Any]:
-    return {key: value for key, value in rule.items() if key not in DEBUG_PAYLOAD_KEYS | {"npcs"}}
+def choice_limit_for_status(status: str) -> int:
+    return 4 if status == "combat" else 3
 
 
-def recent_entries(value: Any, limit: int = 3) -> Any:
-    if isinstance(value, list):
-        return value[-limit:]
-    if isinstance(value, tuple):
-        return list(value[-limit:])
-    return value
+def status_choices(status: str) -> list[str]:
+    return string_list(status_rule(status).get("choice_suggestions", []))[
+        : choice_limit_for_status(status)
+    ]
 
 
-def npc_names(npcs: list[Any]) -> set[str]:
-    names: set[str] = set()
-    for npc in npcs:
-        if isinstance(npc, dict):
-            name = str(npc.get("name", "")).strip()
-            if name:
-                names.add(name)
-    return names
+def requested_connected_location(player_action: str, location: str) -> str:
+    connected_locations = string_list(location_rule(location).get("connected_locations", []))
+    for connected_location in connected_locations:
+        if connected_location in player_action:
+            return connected_location
+        if connected_location == "魔王城" and "城" in player_action:
+            return connected_location
+        if connected_location == "古い洞窟" and "洞窟" in player_action:
+            return connected_location
+        if connected_location == "霧の森" and ("森" in player_action or "霧" in player_action):
+            return connected_location
+        if connected_location == "はじまりの村" and "村" in player_action:
+            return connected_location
+    return ""
 
 
-def npc_matches_location(npc: Any, location: str, names: set[str]) -> bool:
-    if not isinstance(npc, dict):
-        return False
+def battle_result_response(result: dict[str, Any], narration: str) -> GenerateResponse:
+    current = known_location(str(result.get("location", DEFAULT_LOCATION)))
+    next_enemy = result.get("current_enemy", None)
+    if not isinstance(next_enemy, dict):
+        next_enemy = None
+    next_encounter = result.get("encounter_state", None)
+    if not isinstance(next_encounter, dict):
+        next_encounter = None
+    next_player_status = str(result.get("player_status", "")) or "normal"
+    choice_state = {"player_status": next_player_status}
+    if next_encounter:
+        choice_state["encounter_state"] = next_encounter
 
-    npc_location = str(npc.get("location", npc.get("current_location", ""))).strip()
-    if npc_location:
-        return known_location(npc_location) == location
+    choices = location_choices(current, choice_state)
+    if next_enemy:
+        choices = battle_choices()
+    elif next_encounter:
+        choices = encounter_choices()
+    if bool(result.get("game_clear", False)):
+        choices = []
 
-    name = str(npc.get("name", "")).strip()
-    return bool(name and name in names)
-
-
-def filter_npcs(value: Any, location: str, names: set[str]) -> Any:
-    if isinstance(value, list):
-        return [npc for npc in value if npc_matches_location(npc, location, names)]
-    if isinstance(value, dict):
-        filtered: dict[str, Any] = {}
-        for key, npc in value.items():
-            if str(key) in names or npc_matches_location(npc, location, names):
-                filtered[str(key)] = npc
-        return filtered
-    return None
-
-
-def memory_matches_npcs(memory: Any, location: str, names: set[str]) -> bool:
-    if not isinstance(memory, dict):
-        return False
-
-    memory_location = str(memory.get("location", memory.get("current_location", ""))).strip()
-    if memory_location and known_location(memory_location) == location:
-        return True
-
-    for key in ("npc", "npc_name", "name", "character"):
-        value = str(memory.get(key, "")).strip()
-        if value in names:
-            return True
-    return False
-
-
-def filter_npc_memory(value: Any, location: str, names: set[str]) -> Any:
-    if isinstance(value, list):
-        return [memory for memory in value if memory_matches_npcs(memory, location, names)]
-    if isinstance(value, dict):
-        filtered: dict[str, Any] = {}
-        for key, memory in value.items():
-            if str(key) in names or memory_matches_npcs(memory, location, names):
-                filtered[str(key)] = memory
-        return filtered
-    return None
-
-
-def compact_game_state(game_state: dict[str, Any], location: str, names: set[str]) -> dict[str, Any]:
-    compact: dict[str, Any] = {}
-    for key, value in game_state.items():
-        if key in DEBUG_PAYLOAD_KEYS:
-            continue
-        if key in OPENAI_GAME_STATE_KEYS:
-            compact[key] = value
-        elif key in LOG_KEYS:
-            compact[key] = recent_entries(value)
-        elif key in NPC_KEYS:
-            filtered_npcs = filter_npcs(value, location, names)
-            if filtered_npcs:
-                compact[key] = filtered_npcs
-        elif key in NPC_MEMORY_KEYS:
-            filtered_memory = filter_npc_memory(value, location, names)
-            if filtered_memory:
-                compact[key] = filtered_memory
-    return compact
-
-
-def build_openai_payload(
-    player_action: str,
-    game_state: dict[str, Any],
-    location: str,
-    rule: dict[str, Any],
-) -> dict[str, Any]:
-    location_npcs = rule.get("npcs", [])
-    current_rule = compact_location_rule(rule)
-    if not isinstance(location_npcs, list):
-        location_npcs = []
-    names = npc_names(location_npcs)
-    payload: dict[str, Any] = {
-        "player_action": player_action,
-        "game_state": compact_game_state(game_state, location, names),
-        "location_rule": current_rule,
-    }
-    if location_npcs:
-        payload["npcs"] = location_npcs
-    return payload
-
-
-def json_char_count(value: Any) -> int:
-    return len(json.dumps(value, ensure_ascii=False, separators=(",", ":")))
+    return GenerateResponse(
+        narration=narration,
+        hp_change=int(result.get("hp_change", 0)),
+        gold_change=0,
+        items_add=string_list(result.get("items_add", [])),
+        location=current,
+        choices=choices,
+        status_updates=StatusUpdates(
+            player_status=next_player_status,
+            area_alert_state=str(result.get("area_alert_state", "")) or None,
+        ),
+        current_enemy=next_enemy,
+        encounter_state=next_encounter,
+        game_clear=bool(result.get("game_clear", False)),
+        debug_location_rule=debug_location_rule(current),
+    )
 
 
 def debug_location_rule(location: str) -> dict[str, Any] | None:
@@ -310,13 +217,17 @@ def debug_location_rule(location: str) -> dict[str, Any] | None:
 
 def location_choices(location: str, game_state: dict[str, Any] | None = None) -> list[str]:
     if game_state is not None:
+        if (
+            current_encounter_state(game_state, ENEMY_RULES, location_rule(location)) is not None
+            and current_enemy(game_state) is None
+        ):
+            return encounter_choices()
+
         status = player_status(game_state)
-        if status == "imprisoned":
-            return IMPRISONED_CHOICES
-        if status == "restrained":
-            return RESTRAINED_CHOICES
-        if status == "fugitive":
-            return FUGITIVE_CHOICES
+        if status != "normal":
+            choices = status_choices(status)
+            if choices:
+                return choices
 
     rule = location_rule(location)
     possible_events = rule.get("possible_events", [])
@@ -335,274 +246,29 @@ def location_choices(location: str, game_state: dict[str, Any] | None = None) ->
     return choices[:3]
 
 
-def build_state_constraints(game_state: dict[str, Any]) -> str:
-    status = player_status(game_state)
-    alert = area_alert_state(game_state)
-    reputation = village_reputation(game_state)
-    lines = [
-        f"player_status: {status}",
-        f"area_alert_state: {alert}",
-        f"village_reputation: {reputation}",
-    ]
-    if status in RESTRICTED_PLAYER_STATUSES:
-        lines.append(
-            "重要: プレイヤーは拘束または投獄されている。通常の食事、買い物、自由移動、平和な交流はできない。"
-        )
-    if status == "restrained":
-        lines.append("拘束中のchoicesは弁明する、大人しく従う、逃げようとする等の状況に合う行動へ寄せる。")
-    if status == "imprisoned":
-        lines.append(
-            "投獄中に可能な行動は、大人しく裁きを待つ、謝罪する、罰金を払う、ローワンに弁明する、脱獄を試みる。"
-        )
-        lines.append(
-            "投獄中のchoicesは上記の行動に寄せる。通常の食事、買い物、自由移動は実行できない。"
-        )
-        lines.append(
-            f"罰金を払う場合、goldが{FINE_AMOUNT}以上ならgold_changeを-{FINE_AMOUNT}にしてplayer_statusをnormalへ戻せる。"
-        )
-        lines.append(
-            "脱獄を試みる場合、成功ならplayer_statusをfugitive、失敗ならimprisoned継続または評判低下にする。"
-        )
-    if alert == "hostile":
-        lines.append("重要: このエリアは敵対状態。通常サービスが何事もなく使える展開にしない。")
-    return "\n".join(lines)
+def resolve_battle_action(request: GenerateRequest, current: str) -> dict[str, Any] | None:
+    if player_status(request.game_state) == "dead" or int_stat(request.game_state, "hp", 0) <= 0:
+        return None
 
+    if requested_connected_location(request.player_action, current):
+        return None
 
-def build_system_prompt(location: str, game_state: dict[str, Any]) -> str:
-    known_locations = json.dumps(list(LOCATION_RULES.keys()), ensure_ascii=False)
-    return (
-        f"{SYSTEM_PROMPT}\n\n"
-        f"{RESPONSE_LIMITS}\n\n"
-        f"現在地: {location}\n"
-        f"既知の場所: {known_locations}\n"
-        f"現在の状態制約:\n{build_state_constraints(game_state)}"
-    )
-
-
-def mock_location_from_action(player_action: str, location: str) -> str:
-    if "洞窟" in player_action:
-        return "古い洞窟"
-    if "森" in player_action or "霧" in player_action:
-        return "霧の森"
-    if "村" in player_action or "戻" in player_action:
-        return "はじまりの村"
-    return known_location(location)
-
-
-def is_violent_action(player_action: str) -> bool:
-    violent_words = ["攻撃", "襲", "殴", "斬", "刺", "殺", "暴力", "切りつけ", "撃つ"]
-    return any(word in player_action for word in violent_words)
-
-
-def contains_any(text: str, words: list[str]) -> bool:
-    return any(word in text for word in words)
-
-
-def mock_imprisoned_response(request: GenerateRequest, current: str) -> GenerateResponse:
-    action = request.player_action
-    gold = int(request.game_state.get("gold", 0))
-
-    if contains_any(action, ["脱獄", "逃げ", "抜け出"]):
-        return GenerateResponse(
-            narration="あなたは鉄格子の隙を探り、見張りの足音が遠ざかる瞬間に身を滑らせる。危うい試みだったが、牢を抜け出したことで村から追われる身になった。",
-            hp_change=-1,
-            gold_change=0,
-            items_add=[],
-            location=current,
-            choices=FUGITIVE_CHOICES,
-            status_updates=StatusUpdates(
-                player_status="fugitive",
-                area_alert_state="hostile",
-                village_reputation_change=-15,
-            ),
-            debug_location_rule=debug_location_rule(current),
+    enemy = current_enemy(request.game_state)
+    if enemy is not None:
+        return existing_battle_result(
+            player_action=request.player_action,
+            game_state=request.game_state,
+            current_location=current,
+            enemy=enemy,
+            enemy_rules=ENEMY_RULES,
         )
 
-    if contains_any(action, ["罰金", "金を払", "支払"]):
-        if gold >= FINE_AMOUNT:
-            return GenerateResponse(
-                narration="あなたは牢番に罰金を差し出す。村長ローワンの確認の後、厳しい警告と引き換えに釈放された。",
-                hp_change=0,
-                gold_change=-FINE_AMOUNT,
-                items_add=[],
-                location=current,
-                choices=location_choices(current, {"player_status": "normal"}),
-                status_updates=StatusUpdates(
-                    player_status="normal",
-                    area_alert_state="suspicious",
-                    village_reputation_change=-2,
-                ),
-                debug_location_rule=debug_location_rule(current),
-            )
-
-        return GenerateResponse(
-            narration="罰金を払おうとしたが、手持ちのGoldが足りない。牢番は首を横に振り、あなたはまだ釈放されない。",
-            hp_change=0,
-            gold_change=0,
-            items_add=[],
-            location=current,
-            choices=IMPRISONED_CHOICES,
-            status_updates=StatusUpdates(
-                player_status="imprisoned",
-                area_alert_state="hostile",
-            ),
-            debug_location_rule=debug_location_rule(current),
-        )
-
-    if contains_any(action, ["ローワン", "弁明", "説明"]):
-        return GenerateResponse(
-            narration="村長ローワンは牢の前であなたの言い分を聞く。疑いは残るが、ひとまず縄をかけたまま外へ出ることを許された。",
-            hp_change=0,
-            gold_change=0,
-            items_add=[],
-            location=current,
-            choices=RESTRAINED_CHOICES,
-            status_updates=StatusUpdates(
-                player_status="restrained",
-                area_alert_state="suspicious",
-                village_reputation_change=1,
-            ),
-            debug_location_rule=debug_location_rule(current),
-        )
-
-    if contains_any(action, ["裁き", "待つ", "大人しく", "謝", "反省"]):
-        return GenerateResponse(
-            narration="あなたは牢の中で大人しく裁きを待ち、村人たちへ謝罪する。評判は傷ついたままだが、ローワンは厳重注意として釈放を認めた。",
-            hp_change=0,
-            gold_change=0,
-            items_add=[],
-            location=current,
-            choices=location_choices(current, {"player_status": "normal"}),
-            status_updates=StatusUpdates(
-                player_status="normal",
-                area_alert_state="suspicious",
-                village_reputation_change=-3,
-            ),
-            debug_location_rule=debug_location_rule(current),
-        )
-
-    return GenerateResponse(
-        narration="あなたは投獄されているため、その行動は実行できない。食事や買い物、自由な移動は許されず、牢の外では見張りが目を光らせている。",
-        hp_change=0,
-        gold_change=0,
-        items_add=[],
-        location=current,
-        choices=IMPRISONED_CHOICES,
-        status_updates=StatusUpdates(
-            player_status="imprisoned",
-            area_alert_state="hostile",
-        ),
-        debug_location_rule=debug_location_rule(current),
-    )
-
-
-def mock_restricted_response(request: GenerateRequest, current: str) -> GenerateResponse:
-    status = player_status(request.game_state)
-    if status == "imprisoned":
-        return mock_imprisoned_response(request, current)
-
-    if "逃" in request.player_action:
-        return GenerateResponse(
-            narration="見張りの目を盗んで身をよじるが、周囲の警戒はさらに強まる。自由に村を歩ける状況ではない。",
-            hp_change=-1,
-            gold_change=0,
-            items_add=[],
-            location=current,
-            choices=FUGITIVE_CHOICES,
-            status_updates=StatusUpdates(
-                player_status="fugitive",
-                area_alert_state="hostile",
-                village_reputation_change=-10,
-            ),
-            debug_location_rule=debug_location_rule(current),
-        )
-
-    if "弁" in request.player_action or "謝" in request.player_action or "説明" in request.player_action:
-        return GenerateResponse(
-            narration="あなたは必死に事情を説明する。村人たちはまだ警戒を解かないが、話を聞こうとする者もいる。",
-            hp_change=0,
-            gold_change=0,
-            items_add=[],
-            location=current,
-            choices=RESTRAINED_CHOICES,
-            status_updates=StatusUpdates(
-                player_status=status,
-                area_alert_state="suspicious",
-                village_reputation_change=2,
-            ),
-            debug_location_rule=debug_location_rule(current),
-        )
-
-    return GenerateResponse(
-        narration="あなたは拘束されているため、その行動は実行できない。村人たちは距離を取り、見張りがあなたの動きを制している。",
-        hp_change=0,
-        gold_change=0,
-        items_add=[],
-        location=current,
-        choices=RESTRAINED_CHOICES,
-        status_updates=StatusUpdates(
-            player_status=status,
-            area_alert_state="hostile",
-        ),
-        debug_location_rule=debug_location_rule(current),
-    )
-
-
-def mock_village_violence_response(current: str) -> GenerateResponse:
-    return GenerateResponse(
-        narration="あなたが村人へ乱暴に踏み込んだ瞬間、広場に悲鳴が上がる。周囲の者たちが一斉に押さえ込み、見張りがあなたを村の小さな牢へ連れていく。もう普段通りに食事や買い物ができる状況ではない。",
-        hp_change=0,
-        gold_change=0,
-        items_add=[],
-        location=current,
-        choices=IMPRISONED_CHOICES,
-        status_updates=StatusUpdates(
-            player_status="imprisoned",
-            area_alert_state="hostile",
-            village_reputation_change=-30,
-        ),
-        debug_location_rule=debug_location_rule(current),
-    )
-
-
-def mock_response(request: GenerateRequest) -> GenerateResponse:
-    current = known_location(current_location(request.game_state))
-    status = player_status(request.game_state)
-    if status in RESTRICTED_PLAYER_STATUSES:
-        return mock_restricted_response(request, current)
-    if current == DEFAULT_LOCATION and is_violent_action(request.player_action):
-        return mock_village_violence_response(current)
-
-    next_location = mock_location_from_action(request.player_action, current)
-    if next_location == "霧の森":
-        return GenerateResponse(
-            narration="霧が足元を覆い、湿った草の匂いが濃くなる。近くの枝に小さな獣の毛が残っている。",
-            hp_change=-1,
-            gold_change=0,
-            items_add=["湿った薬草"],
-            location=next_location,
-            choices=location_choices(next_location, request.game_state),
-            debug_location_rule=debug_location_rule(current),
-        )
-    if next_location == "古い洞窟":
-        return GenerateResponse(
-            narration="洞窟の奥から冷たい風が流れてくる。壁には古い印が刻まれ、足元に欠けた鉱石が落ちている。",
-            hp_change=-2,
-            gold_change=3,
-            items_add=["欠けた鉱石"],
-            location=next_location,
-            choices=location_choices(next_location, request.game_state),
-            debug_location_rule=debug_location_rule(current),
-        )
-
-    return GenerateResponse(
-        narration="村の広場では穏やかな鐘が鳴っている。村人たちは霧の森の噂を小声で話している。",
-        hp_change=0,
-        gold_change=2,
-        items_add=["古びたコイン"],
-        location="はじまりの村",
-        choices=location_choices("はじまりの村", request.game_state),
-        debug_location_rule=debug_location_rule(current),
+    return resolve_encounter_action(
+        player_action=request.player_action,
+        game_state=request.game_state,
+        current_location=current,
+        location_rule=location_rule(current),
+        enemy_rules=ENEMY_RULES,
     )
 
 
@@ -613,7 +279,10 @@ def normalize_status_updates(status_updates: StatusUpdates | None) -> StatusUpda
     player_status_update = None
     if status_updates.player_status:
         raw_player_status = status_updates.player_status.strip().lower()
-        if raw_player_status in PLAYER_STATUSES:
+        if raw_player_status == "combat":
+            # combat is entered only through the fixed battle resolver with a current_enemy.
+            player_status_update = None
+        elif raw_player_status in PLAYER_STATUSES:
             player_status_update = raw_player_status
 
     area_alert_update = None
@@ -658,6 +327,18 @@ def normalize_choices(
     location: str,
     game_state: dict[str, Any] | None = None,
 ) -> list[str]:
+    if game_state is not None:
+        status = player_status(game_state)
+        if status != "normal":
+            choices_for_status = status_choices(status)
+            if choices_for_status:
+                return choices_for_status
+        if (
+            current_encounter_state(game_state, ENEMY_RULES, location_rule(location)) is not None
+            and current_enemy(game_state) is None
+        ):
+            return encounter_choices()
+
     normalized = [choice.strip() for choice in choices if choice.strip()]
     for fallback_choice in location_choices(location, game_state):
         if len(normalized) >= 3:
@@ -696,19 +377,85 @@ def fallback_response(game_state: dict[str, Any]) -> GenerateResponse:
     )
 
 
+def game_clear_response(game_state: dict[str, Any]) -> GenerateResponse:
+    current = known_location(current_location(game_state))
+    return GenerateResponse(
+        narration="物語は完結しました。魔王は倒れ、試作版の冒険はここで終了です。",
+        hp_change=0,
+        gold_change=0,
+        items_add=[],
+        location=current,
+        choices=[],
+        status_updates=StatusUpdates(player_status="normal"),
+        current_enemy=None,
+        encounter_state=None,
+        game_clear=True,
+        debug_location_rule=debug_location_rule(current),
+    )
+
+
+def generate_battle_with_openai(request: GenerateRequest, battle_result: dict[str, Any]) -> GenerateResponse:
+    current = known_location(str(battle_result.get("location", current_location(request.game_state))))
+    current_status = player_status(request.game_state)
+    user_payload = build_openai_payload(
+        player_action=request.player_action,
+        game_state=request.game_state,
+        location=current,
+        location_rule=location_rule(current),
+        status_rule=status_rule(current_status),
+        known_locations=LOCATION_RULES.keys(),
+        default_location=DEFAULT_LOCATION,
+        battle_result=battle_result,
+    )
+    try:
+        parsed = generate_structured_response(
+            instructions=build_battle_narration_prompt(
+                system_prompt=SYSTEM_PROMPT,
+                location=current,
+                player_status=current_status,
+                area_alert_state=area_alert_state(request.game_state),
+                village_reputation=village_reputation(request.game_state),
+                status_rule=status_rule(current_status),
+                encounter_state=current_encounter_state(request.game_state, ENEMY_RULES, location_rule(current)),
+            ),
+            user_payload=user_payload,
+            response_model=BattleNarrationResponse,
+        )
+        if parsed is None:
+            print("OpenAI battle narration was empty or unparseable.", flush=True)
+            return battle_result_response(battle_result, mock_battle_narration(battle_result))
+        return battle_result_response(battle_result, parsed.narration)
+    except Exception as error:
+        print(f"OpenAI battle narration failed: {error}", flush=True)
+        return battle_result_response(battle_result, mock_battle_narration(battle_result))
+
+
 def generate_with_openai(request: GenerateRequest) -> GenerateResponse:
     try:
         current = known_location(current_location(request.game_state))
+        current_status = player_status(request.game_state)
         rule = location_rule(current)
         user_payload = build_openai_payload(
-            request.player_action,
-            request.game_state,
-            current,
-            rule,
+            player_action=request.player_action,
+            game_state=request.game_state,
+            location=current,
+            location_rule=rule,
+            status_rule=status_rule(current_status),
+            known_locations=LOCATION_RULES.keys(),
+            default_location=DEFAULT_LOCATION,
         )
         print(f"OpenAI payload chars: {json_char_count(user_payload)}", flush=True)
         parsed = generate_structured_response(
-            instructions=build_system_prompt(current, request.game_state),
+            instructions=build_system_prompt(
+                system_prompt=SYSTEM_PROMPT,
+                location=current,
+                known_locations=LOCATION_RULES.keys(),
+                player_status=current_status,
+                area_alert_state=area_alert_state(request.game_state),
+                village_reputation=village_reputation(request.game_state),
+                status_rule=status_rule(current_status),
+                encounter_state=current_encounter_state(request.game_state, ENEMY_RULES, location_rule(current)),
+            ),
             user_payload=user_payload,
             response_model=AIResponse,
         )
@@ -737,9 +484,19 @@ def generate(request: GenerateRequest) -> GenerateResponse:
         f"Received game_state keys: {sorted(request.game_state.keys())}",
         flush=True,
     )
+    if game_clear(request.game_state):
+        return game_clear_response(request.game_state)
+
+    current = known_location(current_location(request.game_state))
+    battle_result = resolve_battle_action(request, current)
     if use_mock_mode():
         print("AI mode: mock", flush=True)
-        return mock_response(request)
+        config = mock_generation_config()
+        if battle_result is not None:
+            return generate_mock_battle_response(battle_result, config)
+        return generate_mock_response(request, config)
 
     print("AI mode: openai", flush=True)
+    if battle_result is not None:
+        return generate_battle_with_openai(request, battle_result)
     return generate_with_openai(request)

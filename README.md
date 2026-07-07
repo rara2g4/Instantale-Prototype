@@ -92,6 +92,15 @@ Godotから送信された `player_action` と `game_state` は、uvicornを起�
     "gold": 0,
     "location": "はじまりの村",
     "inventory": [],
+    "player_stats": {
+      "max_hp": 20,
+      "attack": 3,
+      "defense": 1,
+      "speed": 1
+    },
+    "current_enemy": null,
+    "encounter_state": null,
+    "game_clear": false,
     "player_status": "normal",
     "area_alert_state": "calm",
     "village_reputation": 0
@@ -108,6 +117,9 @@ mock応答JSON:
   "gold_change": 0,
   "items_add": ["湿った薬草"],
   "location": "霧の森",
+  "current_enemy": null,
+  "encounter_state": null,
+  "game_clear": false,
   "status_updates": {
     "player_status": null,
     "area_alert_state": null,
@@ -138,12 +150,14 @@ mock応答JSON:
 ## 構成
 
 - `scripts/Main.gd`: 画面の入力、ログ表示、ボタン操作を担当します。
-- `scripts/GameState.gd`: HP、Gold、Location、Inventory、player_status、area_alert_state、village_reputationの状態を管理します。
+- `scripts/GameState.gd`: HP、Gold、Location、Inventory、player_stats、current_enemy、encounter_state、player_status、area_alert_state、village_reputation、game_clearの状態を管理します。
 - `scripts/AIClient.gd`: ローカルFastAPIサーバーへHTTP POSTします。Godot側はOpenAI APIキーを扱いません。
 - `server/main.py`: FastAPIのAIサーバーです。`/generate` がmockまたはOpenAI APIのJSONを返します。
 - `server/app/schemas.py`: FastAPIのリクエスト/レスポンス型とAI応答型を定義します。
 - `server/app/services/openai_service.py`: OpenAI API呼び出し処理を担当します。
 - `server/data/location_rules.json`: 場所ごとの `allowed_topics` / `possible_events` / `danger_level` / `forbidden_events` を定義します。
+- `server/data/status_rules.json`: `player_status` ごとの許可行動、制限行動、選択肢候補、状態遷移ルールを定義します。
+- `server/data/enemy_rules.json`: 戦闘で使う敵のHP、攻撃、防御、速度、ドロップを定義します。
 - `server/prompts/game_master.md`: AIゲームマスター用のsystem promptです。
 - `server/requirements.txt`: AIサーバー用のPython依存関係です。
 - `server/.env.example`: `USE_MOCK`、`OPENAI_API_KEY`、`OPENAI_MODEL` の設定例です。
@@ -161,9 +175,18 @@ mock応答JSON:
   "gold": 0,
   "location": "はじまりの村",
   "inventory": [],
+  "player_stats": {
+    "max_hp": 20,
+    "attack": 3,
+    "defense": 1,
+    "speed": 1
+  },
+  "current_enemy": null,
+  "encounter_state": null,
   "player_status": "normal",
   "area_alert_state": "calm",
-  "village_reputation": 0
+  "village_reputation": 0,
+  "game_clear": false
 }
 ```
 
@@ -178,6 +201,9 @@ mock応答JSON:
   "gold_change": 0,
   "items_add": [],
   "location": "はじまりの村",
+  "current_enemy": null,
+  "encounter_state": null,
+  "game_clear": false,
   "status_updates": {
     "player_status": null,
     "area_alert_state": null,
@@ -198,16 +224,47 @@ mock応答JSON:
 }
 ```
 
-`AIClient.gd` がHTTP POSTし、`Main.gd` がレスポンスJSONをパースします。`choices` は「次の行動候補」欄に縦並びのボタンとして表示されます。`debug_location_rule` は `DEBUG_RULES=true` のときだけ「適用中の場所ルール」欄に表示されます。ボタンを押すと文言が入力欄に入り、プレイヤーは編集してから送信できます。`GameState.gd` は従来通り `hp_change` / `gold_change` / `items_add` / `location` を反映し、追加で `status_updates` の `player_status` / `area_alert_state` / `village_reputation` / `village_reputation_change` を反映します。
+`AIClient.gd` がHTTP POSTし、`Main.gd` がレスポンスJSONをパースします。`choices` は「次の行動候補」欄に縦並びのボタンとして表示されます。`debug_location_rule` は `DEBUG_RULES=true` のときだけ「適用中の場所ルール」欄に表示されます。ボタンを押すと文言が入力欄に入り、プレイヤーは編集してから送信できます。`GameState.gd` は従来通り `hp_change` / `gold_change` / `items_add` / `location` を反映し、追加で `current_enemy` / `encounter_state` / `game_clear` / `status_updates` の `player_status` / `area_alert_state` / `village_reputation` / `village_reputation_change` を反映します。
 
-`player_status` が `imprisoned` の間は通常の食事、買い物、自由移動はできません。投獄中は「大人しく裁きを待つ」「謝罪する」「罰金を払う」「ローワンに弁明する」「脱獄を試みる」などの行動に寄り、`status_updates` によって `normal` / `restrained` / `fugitive` などへ遷移します。
+`player_status` ごとの行動制限と遷移ルールは `server/data/status_rules.json` にあります。OpenAI APIモードでは現在の `player_status` に対応する `status_rule` だけをAI入力へ渡し、mockモードでも同じ選択肢候補を使います。内部値は `normal` / `restrained` / `imprisoned` / `fugitive` / `hostile` / `combat` / `dead` です。
+
+## 簡易戦闘
+
+プレイヤーの戦闘値は `GameState.player_stats` に保存されます。初期値は `max_hp: 20`、`attack: 3`、`defense: 1`、`speed: 1` です。既存の `hp` は現在HPで、最大HPは `player_stats.max_hp` として扱います。
+
+敵データは `server/data/enemy_rules.json` にあり、現在は `小さな魔物`、`洞窟ゴブリン`、`魔王` を定義しています。戦闘中は `GameState.current_enemy` に敵の現在HPなどが入り、敵がいる間は `player_status` は `combat` として扱われます。
+
+戦闘開始前には `GameState.encounter_state` に敵の気配を保存できます。霧の森や洞窟で探索すると、まず `enemy_presence` の `detected` 状態になり、choicesは `気配の正体を調べる` / `武器を構える` / `その場を離れる` / `そっと様子を見る` に寄ります。この状態で攻撃や接近を選んだ場合だけ `current_enemy` が作られて戦闘に入ります。`encounter_enemies` が空の場所では通常の敵遭遇は発生しません。
+
+戦闘のHP、ダメージ、勝敗、逃走、ドロップはFastAPI側の通常コードで計算します。OpenAI APIモードでもAIには計算済みの `battle_result` を渡し、AIは描写だけを担当します。戦闘中のchoicesは `攻撃する` / `防御する` / `逃げる` / `敵を観察する` に寄ります。
+
+## 仮エンディング
+
+最小実装として、`古い洞窟` から `魔王城` へ進めます。魔王城で `魔王を探す`、`玉座の間へ進む` などを入力すると魔王の気配を検出し、その後に接近・攻撃すると魔王との戦闘に入ります。
+
+魔王のHPが0になるとサーバーは `game_clear: true` を返し、Godot側の `GameState.game_clear` に保存されます。ゲーム画面にはゲームクリア表示が出て、通常のAI送信は止まります。クリア済みセーブをロードした場合も `game_clear` が復元されます。
 
 ## 場所ルール
 
-`server/data/location_rules.json` には、まず次の3つの場所の `location_rules` があります。
+`server/data/location_rules.json` には、まず次の4つの場所の `location_rules` があります。
 
 - `はじまりの村`
 - `霧の森`
 - `古い洞窟`
+- `魔王城`
 
-各場所は `allowed_topics` / `possible_events` / `danger_level` / `forbidden_events` を持ちます。`はじまりの村` には暴力行為、拘束中、投獄中の制限を扱う `state_reactions` もあります。mockモードでも現在地と入力内容に応じた返答を返し、OpenAI APIモードでは該当する場所ルールを `server/prompts/game_master.md` のsystem promptと一緒に入力へ含めます。
+各場所は `allowed_topics` / `possible_events` / `danger_level` / `forbidden_events` / `encounter_enemies` を持ちます。`はじまりの村` には村人への暴力行為を扱う場所固有の `state_reactions` もあります。mockモードでも現在地と入力内容に応じた返答を返し、OpenAI APIモードでは該当する場所ルールを `server/prompts/game_master.md` のsystem promptと一緒に入力へ含めます。
+
+## 状態ルール
+
+`server/data/status_rules.json` には次の `player_status` ごとのルールがあります。
+
+- `normal`
+- `restrained`
+- `imprisoned`
+- `fugitive`
+- `hostile`
+- `combat`
+- `dead`
+
+各状態は `description` / `allowed_actions` / `restricted_actions` / `choice_suggestions` / `transition_rules` を持ちます。例えば `imprisoned` では食事、買い物、自由移動は成立せず、謝罪、罰金、弁明、脱獄などの行動に寄ります。`fugitive` では宿屋や店の通常利用ができず、`dead` ではロードややり直し以外の行動は成立しません。

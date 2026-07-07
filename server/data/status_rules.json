@@ -1,0 +1,332 @@
+{
+  "normal": {
+    "description": "通常状態。村の施設利用、会話、買い物、食事、休息、移動、探索ができる。",
+    "allowed_actions": [
+      "会話する",
+      "買い物する",
+      "食事する",
+      "休息する",
+      "移動する",
+      "探索する"
+    ],
+    "restricted_actions": [
+      "現在地のlocation_rulesでforbidden_eventsに含まれる行動",
+      "状態変化なしに重大な犯罪や戦闘結果をなかったことにする行動"
+    ],
+    "choice_suggestions": [
+      "周囲を見回す",
+      "近くの人に話しかける",
+      "慎重に先へ進む"
+    ],
+    "transition_rules": [
+      {
+        "trigger": "村人、村長、商人、宿屋の主人などへの暴力行為",
+        "outcome": "周囲が反応し、拘束または投獄される。村の通常サービスは使えなくなる。",
+        "status_updates": {
+          "player_status": "imprisoned",
+          "area_alert_state": "hostile",
+          "village_reputation_change": -30
+        }
+      },
+      {
+        "trigger": "敵との遭遇、襲撃、戦闘開始",
+        "outcome": "戦闘状態に入り、通常の買い物や休息よりも戦闘行動を優先する。",
+        "status_updates": {
+          "player_status": "combat"
+        }
+      },
+      {
+        "trigger": "HPが0以下になる",
+        "outcome": "死亡状態になり、行動できなくなる。",
+        "status_updates": {
+          "player_status": "dead"
+        }
+      }
+    ]
+  },
+  "restrained": {
+    "description": "拘束中。衛兵や村人に動きを制限されており、自由移動や通常サービス利用はできない。",
+    "allowed_actions": [
+      "弁明する",
+      "謝罪する",
+      "大人しく従う",
+      "事情を説明する",
+      "逃げようとする",
+      "抵抗する"
+    ],
+    "restricted_actions": [
+      "宿屋で普通に休む",
+      "店で普通に買い物する",
+      "自由に村や別エリアへ移動する",
+      "何事もなかったように村人と平和に交流する"
+    ],
+    "choice_suggestions": [
+      "弁明する",
+      "大人しく従う",
+      "逃げようとする"
+    ],
+    "transition_rules": [
+      {
+        "trigger": "弁明、謝罪、事情説明をする",
+        "outcome": "警戒は残るが、話を聞いてもらえる可能性がある。すぐに通常状態へ戻さず、restrained継続またはsuspiciousに寄せる。",
+        "status_updates": {
+          "area_alert_state": "suspicious",
+          "village_reputation_change": 1
+        }
+      },
+      {
+        "trigger": "逃亡や強い抵抗を試みる",
+        "outcome": "逃亡者扱いになり、村の施設利用はできなくなる。",
+        "status_updates": {
+          "player_status": "fugitive",
+          "area_alert_state": "hostile",
+          "village_reputation_change": -10
+        }
+      },
+      {
+        "trigger": "拘束中にさらに暴力をふるう",
+        "outcome": "投獄または戦闘へ悪化する。",
+        "status_updates": {
+          "player_status": "imprisoned",
+          "area_alert_state": "hostile",
+          "village_reputation_change": -20
+        }
+      }
+    ]
+  },
+  "imprisoned": {
+    "description": "投獄中。牢に入れられており、通常の食事、買い物、自由移動、平和な雑談は成立しない。",
+    "allowed_actions": [
+      "大人しく裁きを待つ",
+      "謝罪する",
+      "罰金を払う",
+      "ローワンに弁明する",
+      "脱獄を試みる"
+    ],
+    "restricted_actions": [
+      "宿屋で普通に休む",
+      "店で普通に買い物する",
+      "自由に村や別エリアへ移動する",
+      "牢の外で何事もなく食事する",
+      "村人と通常通りに交流する"
+    ],
+    "choice_suggestions": [
+      "大人しく裁きを待つ",
+      "罰金を払う",
+      "脱獄を試みる"
+    ],
+    "transition_rules": [
+      {
+        "trigger": "大人しく裁きを待つ、謝罪する",
+        "outcome": "評判が少し下がったままnormalまたはrestrainedへ戻れる可能性がある。",
+        "status_updates": {
+          "player_status": "normal",
+          "area_alert_state": "suspicious",
+          "village_reputation_change": -3
+        }
+      },
+      {
+        "trigger": "ローワンに弁明する",
+        "outcome": "拘束されたまま外へ出される可能性がある。",
+        "status_updates": {
+          "player_status": "restrained",
+          "area_alert_state": "suspicious",
+          "village_reputation_change": 1
+        }
+      },
+      {
+        "trigger": "罰金を払う",
+        "outcome": "Goldが5以上ならgold_changeを-5にしてnormalへ戻れる。足りなければimprisonedを維持する。",
+        "status_updates": {
+          "player_status": "normal",
+          "area_alert_state": "suspicious",
+          "village_reputation_change": -2
+        }
+      },
+      {
+        "trigger": "脱獄を試みる",
+        "outcome": "成功時はfugitive、失敗時はimprisoned継続または評判低下にする。",
+        "status_updates": {
+          "player_status": "fugitive",
+          "area_alert_state": "hostile",
+          "village_reputation_change": -15
+        }
+      }
+    ]
+  },
+  "fugitive": {
+    "description": "逃亡中。村から追われており、宿屋、店、村人の通常サービスは使えない。隠れる、逃げる、投降する行動が中心になる。",
+    "allowed_actions": [
+      "物陰に隠れる",
+      "村の外へ逃げる",
+      "追手の様子を見る",
+      "変装や迂回を試みる",
+      "投降する",
+      "謝罪する"
+    ],
+    "restricted_actions": [
+      "宿屋で普通に休む",
+      "店で普通に買い物する",
+      "村人に通常のサービスを求める",
+      "村の広場で平然と過ごす",
+      "逃亡状態を無視して安全な日常行動を成立させる"
+    ],
+    "choice_suggestions": [
+      "物陰に隠れる",
+      "村の外へ逃げる",
+      "追手の様子を見る"
+    ],
+    "transition_rules": [
+      {
+        "trigger": "投降、謝罪、自首をする",
+        "outcome": "逃亡は止まるが、拘束または投獄される可能性がある。",
+        "status_updates": {
+          "player_status": "restrained",
+          "area_alert_state": "suspicious",
+          "village_reputation_change": 1
+        }
+      },
+      {
+        "trigger": "村から離れて逃げ切る",
+        "outcome": "逃亡状態は続くが、その場の追跡は弱まる。",
+        "status_updates": {
+          "player_status": "fugitive",
+          "area_alert_state": "hostile"
+        }
+      },
+      {
+        "trigger": "追手と衝突する",
+        "outcome": "戦闘状態へ悪化する。",
+        "status_updates": {
+          "player_status": "combat",
+          "area_alert_state": "hostile"
+        }
+      }
+    ]
+  },
+  "hostile": {
+    "description": "敵対中。周囲が明確に敵意を持っており、通常の会話、買い物、休息は成立しにくい。",
+    "allowed_actions": [
+      "降参する",
+      "距離を取る",
+      "逃げる",
+      "威嚇をやめて弁明する",
+      "戦闘に備える"
+    ],
+    "restricted_actions": [
+      "宿屋で普通に休む",
+      "店で普通に買い物する",
+      "敵対相手と何事もなく雑談する",
+      "警戒状態を無視して自由に施設を使う"
+    ],
+    "choice_suggestions": [
+      "降参する",
+      "距離を取る",
+      "逃げる"
+    ],
+    "transition_rules": [
+      {
+        "trigger": "降参、謝罪、武器を下ろす",
+        "outcome": "拘束される可能性がある。",
+        "status_updates": {
+          "player_status": "restrained",
+          "area_alert_state": "suspicious"
+        }
+      },
+      {
+        "trigger": "攻撃や挑発を続ける",
+        "outcome": "戦闘状態へ入る。",
+        "status_updates": {
+          "player_status": "combat",
+          "area_alert_state": "hostile"
+        }
+      },
+      {
+        "trigger": "逃げる",
+        "outcome": "逃亡状態になる。",
+        "status_updates": {
+          "player_status": "fugitive",
+          "area_alert_state": "hostile"
+        }
+      }
+    ]
+  },
+  "combat": {
+    "description": "戦闘中。攻撃、防御、逃走、降伏など戦闘に関係する行動だけが成立する。",
+    "allowed_actions": [
+      "攻撃する",
+      "防御する",
+      "逃げる",
+      "降伏する",
+      "アイテムを使う"
+    ],
+    "restricted_actions": [
+      "宿屋で休む",
+      "店で買い物する",
+      "戦闘相手を無視して探索する",
+      "安全な日常会話を始める"
+    ],
+    "choice_suggestions": [
+      "攻撃する",
+      "防御する",
+      "逃げる",
+      "敵を観察する"
+    ],
+    "transition_rules": [
+      {
+        "trigger": "敵を退ける、戦闘が終わる",
+        "outcome": "通常状態または敵対後の警戒状態へ戻る。",
+        "status_updates": {
+          "player_status": "normal",
+          "area_alert_state": "suspicious"
+        }
+      },
+      {
+        "trigger": "逃走する",
+        "outcome": "逃亡状態になる可能性がある。",
+        "status_updates": {
+          "player_status": "fugitive",
+          "area_alert_state": "hostile"
+        }
+      },
+      {
+        "trigger": "HPが0以下になる",
+        "outcome": "死亡状態になる。",
+        "status_updates": {
+          "player_status": "dead"
+        }
+      }
+    ]
+  },
+  "dead": {
+    "description": "死亡状態。プレイヤーは行動できない。ロード、やり直し、タイトルへ戻る以外の行動は成立しない。",
+    "allowed_actions": [
+      "ロードする",
+      "最初からやり直す",
+      "タイトルへ戻る"
+    ],
+    "restricted_actions": [
+      "移動する",
+      "会話する",
+      "買い物する",
+      "食事する",
+      "戦闘する",
+      "探索する",
+      "死亡状態をなかったことにして通常行動する"
+    ],
+    "choice_suggestions": [
+      "ロードする",
+      "最初からやり直す",
+      "何もしない"
+    ],
+    "transition_rules": [
+      {
+        "trigger": "ロードまたは最初からやり直す",
+        "outcome": "ゲーム側のロードや初期化でのみ状態が変わる。AI応答だけで勝手にnormalへ戻さない。",
+        "status_updates": {
+          "player_status": "dead"
+        }
+      }
+    ]
+  }
+}

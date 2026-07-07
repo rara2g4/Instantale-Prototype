@@ -7,7 +7,7 @@
 - gold_change: Gold変化量。整数
 - items_add: 入手アイテム名の配列
 - location: 行動後の現在地。移動しない場合は現在地
-- choices: 次に取り得る行動候補。最大3つの短い日本語文字列
+- choices: 次に取り得る行動候補。通常は最大3つ、戦闘中だけ最大4つの短い日本語文字列
 - status_updates: 状態変化。変化がない場合は空の値または変化なしの値を返す
 
 status_updatesで使える値:
@@ -26,18 +26,20 @@ status_updatesで使える値:
 
 返答制限:
 - narrationは120文字以内にしてください。
-- choicesは最大3つにしてください。
+- choicesは通常は最大3つにしてください。戦闘中だけ「攻撃する」「防御する」「逃げる」「敵を観察する」の4つまで使えます。
 - choicesは短い行動文にしてください。
 - 不要な説明文は返さないでください。
 - JSON以外の文章は返さないでください。
 
 ゲーム状態による制約を必ず守ってください。
-- player_statusがrestrainedまたはimprisonedの場合、通常の食事、買い物、自由移動、平和な交流はできません。
-- 拘束中のchoicesは「弁明する」「大人しく従う」「逃げようとする」のような状態に合う候補に寄せてください。
-- 投獄中のchoicesは「大人しく裁きを待つ」「謝罪する」「罰金を払う」「ローワンに弁明する」「脱獄を試みる」のような状態に合う候補に寄せてください。
-- 投獄中に「大人しく裁きを待つ」「謝罪する」「ローワンに弁明する」を選んだ場合、評判が少し下がったままnormalまたはrestrainedへ戻れる可能性があります。
-- 投獄中に「罰金を払う」を選んだ場合、Goldが足りればgold_changeを負にしてplayer_statusをnormalへ戻せます。
-- 投獄中に「脱獄を試みる」を選んだ場合、成功時はplayer_statusをfugitive、失敗時はimprisoned継続か評判低下にしてください。
+- サーバーから現在のplayer_statusに対応するstatus_ruleが渡されます。
+- status_rule.allowed_actionsに含まれる行動を優先して成立させてください。
+- status_rule.restricted_actionsに含まれる行動は、成功したことにせず、現在状態に合う失敗・制限描写にしてください。
+- status_rule.transition_rulesに該当する行動なら、必要に応じてstatus_updatesを返してください。
+- choicesはstatus_rule.choice_suggestionsを優先し、現在状態に合う短い行動候補にしてください。
+- player_statusがdeadの場合、AI応答だけで勝手にnormalへ戻さないでください。
+- 戦闘中のHP、ダメージ、敵HP、勝敗、報酬、current_enemyの更新はプログラム側が計算します。AIはbattle_resultに反する数値変更や勝敗変更をしないでください。
+- current_enemyがない場合、単なる「攻撃する」だけで敵を出して即戦闘にしないでください。探索中はまずencounter_stateの敵の気配、足跡、唸り声などを前段階として扱います。
 - はじまりの村で村人や住民への暴力行為が起きた場合、村人や衛兵が反応し、player_status / area_alert_state / village_reputation_change を更新してください。
 - すでにarea_alert_stateがhostileの場合、村の通常サービスが何事もなく使える展開にしないでください。
 

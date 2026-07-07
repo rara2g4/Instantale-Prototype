@@ -25,6 +25,9 @@ class GenerateResponse(BaseModel):
     location: str
     choices: list[str]
     status_updates: StatusUpdates = Field(default_factory=StatusUpdates)
+    current_enemy: dict[str, Any] | None = None
+    encounter_state: dict[str, Any] | None = None
+    game_clear: bool = False
     debug_location_rule: dict[str, Any] | None = None
 
 
@@ -36,3 +39,7 @@ class AIResponse(BaseModel):
     location: str
     choices: list[str]
     status_updates: StatusUpdates = Field(default_factory=StatusUpdates)
+
+
+class BattleNarrationResponse(BaseModel):
+    narration: str
