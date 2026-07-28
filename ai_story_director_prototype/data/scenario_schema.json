@@ -1,0 +1,119 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$id": "ai-story-director-scenario-v3",
+  "title": "AI Story Director Scenario",
+  "type": "object",
+  "required": [
+    "schema_version",
+    "scenario",
+    "initial_state",
+    "world",
+    "truth",
+    "knowledge_entries",
+    "state_definitions",
+    "locations",
+    "core_characters",
+    "action_intents",
+    "clues",
+    "story_arcs",
+    "story_beats",
+    "endings",
+    "generation_policy",
+    "director_policy"
+  ],
+  "properties": {
+    "schema_version": {"type": "integer", "minimum": 3},
+    "scenario": {"type": "object", "required": ["id", "title", "prologue", "central_problem"]},
+    "scale_profile": {"type": "object"},
+    "themes": {"type": "object"},
+    "world": {"type": "object"},
+    "truth": {"type": "object"},
+    "knowledge_entries": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/idObject"},
+          {
+            "type": "object",
+            "required": ["category", "content", "certainty", "required_state_ids", "source_character_ids", "source_location_ids", "dynamic_sources_allowed"],
+            "properties": {
+              "category": {"enum": ["fact", "testimony", "rumor", "hypothesis", "secret"]},
+              "content": {"type": "string", "minLength": 1},
+              "certainty": {"enum": ["confirmed", "incomplete", "subjective"]},
+              "required_state_ids": {"type": "array", "items": {"type": "string"}},
+              "source_character_ids": {"type": "array", "items": {"type": "string"}},
+              "source_location_ids": {"type": "array", "items": {"type": "string"}},
+              "discover_via_intent_ids": {"type": "array", "items": {"type": "string"}},
+              "dynamic_sources_allowed": {"type": "boolean"}
+            }
+          }
+        ]
+      }
+    },
+    "secret_reveal_rules": {"type": "array", "items": {"type": "object", "required": ["id", "required_state_ids", "blocked_keyword_groups"], "properties": {"id": {"type": "string", "minLength": 1}, "required_state_ids": {"type": "array", "items": {"type": "string"}}, "allowed_speaker_ids": {"type": "array", "items": {"type": "string"}}, "blocked_keyword_groups": {"type": "array"}}}},
+    "forbidden_meta_terms": {"type": "array", "items": {"type": "string"}},
+    "timeline": {"type": "array"},
+    "initial_state": {"type": "object", "required": ["current_location_id"]},
+    "state_definitions": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "state_item_links": {"type": "array", "items": {"type": "object", "required": ["state_id", "item_id", "present_when"], "properties": {"state_id": {"type": "string"}, "item_id": {"type": "string"}, "present_when": {"type": "boolean"}, "sync_mode": {"type": "string"}}}},
+    "locations": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "factions": {"type": "array"},
+    "core_characters": {
+      "type": "array",
+      "items": {
+        "allOf": [
+          {"$ref": "#/$defs/idObject"},
+          {
+            "type": "object",
+            "required": ["root_motives", "behavior_rules", "secret_knowledge_ids", "knowledge_ids", "initial_character_state"],
+            "properties": {
+              "root_motives": {"type": "array", "items": {"type": "string"}},
+              "behavior_rules": {"type": "array", "items": {"type": "string"}},
+              "secret_knowledge_ids": {"type": "array", "items": {"type": "string"}},
+              "knowledge_ids": {"type": "array", "items": {"type": "string"}},
+              "initial_character_state": {
+                "type": "object",
+                "required": ["trust", "fear", "cooperation"],
+                "properties": {
+                  "trust": {"type": "integer", "minimum": -3, "maximum": 3},
+                  "fear": {"type": "integer", "minimum": 0, "maximum": 3},
+                  "cooperation": {"type": "integer", "minimum": -3, "maximum": 3}
+                }
+              }
+            }
+          }
+        ]
+      }
+    },
+    "relationships": {"type": "array"},
+    "items": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "story_objects": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "action_intents": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "clues": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "story_arcs": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "story_beats": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "guidance_rules": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "location_access_rules": {"type": "array", "items": {"$ref": "#/$defs/idObject"}},
+    "dynamic_entity_policy": {"type": "object"},
+    "generation_policy": {
+      "type": "object",
+      "required": ["immutable_sections", "dynamic_characters", "dynamic_locations", "dynamic_rumors", "dynamic_events"],
+      "properties": {
+        "immutable_sections": {"type": "array", "items": {"type": "string"}},
+        "dynamic_characters": {"type": "object"},
+        "dynamic_locations": {"type": "object"},
+        "dynamic_rumors": {"type": "object"},
+        "dynamic_events": {"type": "object"}
+      }
+    },
+    "endings": {"type": "array", "minItems": 1, "items": {"$ref": "#/$defs/idObject"}},
+    "director_policy": {"type": "object"}
+  },
+  "$defs": {
+    "idObject": {
+      "type": "object",
+      "required": ["id"],
+      "properties": {"id": {"type": "string", "minLength": 1}}
+    }
+  }
+}

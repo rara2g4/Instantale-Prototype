@@ -1,0 +1,679 @@
+{
+  "schema_version": 3,
+  "scenario": {
+    "id": "gray_bell_village",
+    "title": "灰鐘村の霧",
+    "genre": ["mystery", "folk_horror", "single_player_trpg"],
+    "prologue": "かつて旅の途中で知り合った灰鐘村の見張り、ハルから一通の手紙が届いた。『森の鐘がまた鳴り始めた。霧も日に日に濃くなっている。もし俺から次の便りがなければ、村へ来て見張り台の記録を探してほしい』。短い文面の末尾には、急いで書きつけたようなインクの乱れが残っていた。\n\n手紙を頼りに村へ着いたその日、昼だというのに灰色の霧が街道を覆い、来た道は安全にたどれないほど白く沈んでいた。遠い森から鐘に似た鈍い音が響くたび、霧は呼吸するように濃さを増していく。異変を解決すれば安全な帰路を取り戻せるだろう。それでも事件を見捨て、方角も定まらない霧へ命がけで踏み込むなら、村を去る選択まで奪われたわけではない。\n\n広場では薬師見習いのミナが手紙の封蝋に気づき、あなたへ駆け寄ってくる。ハルは三日前から戻っていないという。友人の行方と危険な帰路を前に、真相を追うか、別の方法で怪異へ立ち向かうか、あるいは後悔を背負って撤退するか。あなた自身が選ばなければならない。",
+    "central_problem": "行方不明になったハルの足取りと森の鐘を調べて安全な帰路を取り戻すか、別の方法で怪異へ対処するか、危険と後悔を承知で村を見捨てて撤退するかを決める。",
+    "summary": "自由な調査と対話を通じて鐘楼の真相へ近づき、修復、討伐、解放、撤退、幻惑のいずれかへ至る標準規模シナリオ。"
+  },
+  "scale_profile": {
+    "magnitude": 2,
+    "label": "standard",
+    "expected_turns": {"minimum": 20, "maximum": 80},
+    "act_count": 3,
+    "region_count": 1,
+    "core_character_count": 4,
+    "subplot_count": 1,
+    "ending_count": 5,
+    "clue_density": "standard"
+  },
+  "themes": {
+    "primary": ["未知への好奇心", "共同体の秘密", "知識と覚悟"],
+    "tone": "静かな民俗ホラー。恐怖だけでなく、村人の生活と選択の重さを描く。",
+    "avoid": ["理由のない残虐描写", "既知の真相を突然変更する展開"]
+  },
+  "world": {
+    "name": "灰鐘村周辺",
+    "summary": "古い鐘楼と霧の森に囲まれた小村。鐘は禁忌とされ、村人は森の奥を避けている。",
+    "time_model": "昼から開始する。真夜中の行動は物語上の経過または明確な待機を必要とする。",
+    "immutable_rules": [
+      "場所にいない人物は、その場の会話相手として発言しない。",
+      "入手していない物品を使用した事実にしない。",
+      "鐘楼の封印に関する真相はtruthの内容と矛盾させない。"
+    ]
+  },
+  "truth": {
+    "central_secret": "森の鐘は魔物を呼ぶ道具ではなく、濃霧の怪異を封じる装置である。",
+    "culprit": "単独の悪人はいない。長年の儀式継承の断絶が封印を弱めた。",
+    "hidden_history": [
+      "百年前、村人は銀鈴草を供えて鐘を三度鳴らし、霧の怪異を封じた。",
+      "見張りのハルは失踪前に鐘楼と供物台を調べ、封印の劣化を記録した。"
+    ],
+    "immutable_facts": [
+      "ハルはプレイヤーが村へ到着した時点で生存しており、霧の影響で森の岩陰に身を隠している。どの途中描写でも死亡済みにはしない。",
+      "銀鈴草を使う儀式は封印を修復できる。",
+      "供物台とハルの記録は、封印の核を物理的に破壊する手掛かりになる。",
+      "準備不足で鐘楼へ踏み込むと、濃霧の精神干渉を受ける。"
+    ]
+  },
+  "knowledge_entries": [
+    {
+      "id": "k_haru_letter_content",
+      "name": "ハルからの手紙の全文",
+      "category": "fact",
+      "content": "手紙には『森の鐘がまた鳴り始めた。霧も日に日に濃くなっている。もし俺から次の便りがなければ、村へ来て見張り台の記録を探してほしい』と書かれている。差出人はハルで、文面は変化しない。",
+      "certainty": "confirmed",
+      "topics": ["ハル", "手紙", "見張り台"],
+      "aliases": ["手紙", "便り", "ハルの手紙"],
+      "required_state_ids": [],
+      "source_character_ids": ["mina"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_about_haru_letter"],
+      "dynamic_sources_allowed": false,
+      "initially_known": true,
+      "core": true,
+      "related_ids": ["haru", "letter", "frontier_outpost_gate"]
+    },
+    {
+      "id": "k_fog_blocks_road",
+      "name": "閉ざされた街道",
+      "category": "fact",
+      "content": "村外へ続く街道は濃霧で目印と方角を失う危険な状態だ。安全には帰れないが、命と後悔を承知で霧へ踏み込み続ける撤退の選択自体は残されている。",
+      "certainty": "confirmed",
+      "topics": ["霧", "街道", "帰路", "撤退"],
+      "aliases": ["帰れない", "帰り道", "村を出る"],
+      "required_state_ids": [],
+      "source_character_ids": ["mina", "ena", "toma"],
+      "source_location_ids": ["village_square"],
+      "discover_via_intent_ids": ["leave_village_without_solving"],
+      "dynamic_sources_allowed": false,
+      "initially_known": true,
+      "core": true,
+      "related_ids": ["village_square", "left_village"]
+    },
+    {
+      "id": "k_haru_missing_three_days",
+      "name": "ハルの失踪",
+      "category": "testimony",
+      "content": "ハルは三日前、夕刻の見回りへ出たまま村へ戻っていない。出発時には見張り台の鍵、油を半分入れたランタン、記録帳を持っていた。",
+      "certainty": "confirmed",
+      "topics": ["ハル", "失踪", "持ち物"],
+      "aliases": ["行方", "戻っていない", "三日前"],
+      "required_state_ids": [],
+      "source_character_ids": ["mina", "ena"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_about_haru_letter", "ask_inn_rumor"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["haru", "frontier_outpost_gate"]
+    },
+    {
+      "id": "k_bell_public_effects",
+      "name": "鐘が村へ及ぼす現象",
+      "category": "testimony",
+      "content": "鐘に似た鈍い音が響くたび、霧は一段濃くなり、人の会話や足音が一瞬だけ遠のく。音量よりも胸の内側を叩かれる感覚が強く、村人は直前に考えていたことを数秒忘れる場合がある。",
+      "certainty": "confirmed",
+      "topics": ["鐘", "音", "霧", "症状"],
+      "aliases": ["鐘の音", "残響", "どんな音"],
+      "required_state_ids": [],
+      "source_character_ids": ["mina", "ena", "toma"],
+      "source_location_ids": ["village_square", "inn", "forest_entrance"],
+      "discover_via_intent_ids": ["ask_bell_rumor", "ask_inn_rumor", "ask_about_haru_letter"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["bell_incident_known", "old_bell_tower_ruins"]
+    },
+    {
+      "id": "k_villager_bell_incident",
+      "name": "粉屋のヨルンに起きた被害",
+      "category": "testimony",
+      "content": "二日前、粉屋のヨルンは鐘の残響を追って村外れまで歩き、自宅へ戻る道を見失った。トーマに保護された時、本人は一時間分の記憶を失い、森にいるはずの母親に呼ばれたと繰り返した。母親は十年前に亡くなっている。",
+      "certainty": "confirmed",
+      "topics": ["村人", "被害", "幻聴", "記憶"],
+      "aliases": ["被害者", "何が起きた", "実害"],
+      "required_state_ids": [],
+      "source_character_ids": ["mina", "ena", "toma"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_bell_rumor", "ask_inn_rumor"],
+      "dynamic_sources_allowed": false,
+      "core": false,
+      "related_ids": ["bell_incident_known", "forest_entrance"]
+    },
+    {
+      "id": "k_haru_last_route",
+      "name": "ハルの最後の足取り",
+      "category": "testimony",
+      "content": "失踪当日、ハルは宿屋でエナに『鐘の音ではなく、音が消えた後の霧を追う』と話し、森入口でトーマに見送られて古い見張り台へ向かった。",
+      "certainty": "confirmed",
+      "topics": ["ハル", "足取り", "見張り台", "森入口"],
+      "aliases": ["最後に見た", "どこへ行った", "行き先"],
+      "required_state_ids": ["bell_incident_known"],
+      "source_character_ids": ["ena", "toma", "mina"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_inn_rumor", "ask_for_guidance"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["haru", "forest_entrance", "frontier_outpost_gate"]
+    },
+    {
+      "id": "k_forest_tracks",
+      "name": "森入口の痕跡",
+      "category": "fact",
+      "content": "森入口のぬかるみにはハルの見張り靴と一致する鋲付きの足跡があり、森の奥へ折れた枝と、草に埋もれた古い踏査路が古い見張り台の方向へ続いている。",
+      "certainty": "confirmed",
+      "topics": ["足跡", "折れ枝", "踏査路"],
+      "aliases": ["痕跡", "森を調べる", "道筋"],
+      "required_state_ids": ["investigated_forest_entrance"],
+      "source_character_ids": ["toma"],
+      "source_location_ids": ["forest_entrance"],
+      "discover_via_intent_ids": ["inspect_forest_path"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["haru", "frontier_outpost_gate"]
+    },
+    {
+      "id": "k_haru_record_content",
+      "name": "ハルの見張り記録の固定内容",
+      "category": "fact",
+      "content": "記録には、鐘の残響後に霧が濃くなる時刻、岩陰の洞窟の略図、供物台らしい積み石の発見、鐘楼の床下で規則的に脈打つ何かを見たことが記されている。末尾は『鐘そのものより、下にある核が霧をつなぎ止めている可能性』で終わる。",
+      "certainty": "confirmed",
+      "topics": ["記録", "洞窟", "供物台", "核"],
+      "aliases": ["日記", "日誌", "書類", "見張り記録"],
+      "required_state_ids": ["found_haru_record"],
+      "source_character_ids": [],
+      "source_location_ids": ["frontier_outpost_gate"],
+      "discover_via_intent_ids": ["inspect_haru_record"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["haru", "cave_entrance", "old_bell_tower_ruins"]
+    },
+    {
+      "id": "k_old_map_route",
+      "name": "古い地図の固定内容",
+      "category": "fact",
+      "content": "古い地図には森入口、古い見張り台、岩陰の洞窟、鐘楼跡を結ぶ踏査路が描かれている。現在は消えた道も、三本の白樺と割れた境界石を目印にたどれる。",
+      "certainty": "confirmed",
+      "topics": ["地図", "道順", "白樺", "境界石"],
+      "aliases": ["古い地図", "経路", "鐘楼への道"],
+      "required_state_ids": ["found_old_map"],
+      "source_character_ids": [],
+      "source_location_ids": ["frontier_outpost_gate"],
+      "discover_via_intent_ids": ["inspect_old_map"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["old_map", "old_bell_tower_ruins"]
+    },
+    {
+      "id": "k_offering_altar_structure",
+      "name": "供物台の構造",
+      "category": "fact",
+      "content": "洞窟の供物台は鐘楼と同じ黒い石で作られ、中央の浅い窪みから三本の溝が外へ伸びている。側面の欠けた紋様は、鐘楼の床下にある核と供物台が一組の封印設備だったことを示す。",
+      "certainty": "confirmed",
+      "topics": ["供物台", "台座", "三本の溝", "封印"],
+      "aliases": ["古い台座", "祭壇", "石の台"],
+      "required_state_ids": ["found_offering_altar"],
+      "source_character_ids": [],
+      "source_location_ids": ["cave_entrance"],
+      "discover_via_intent_ids": ["inspect_offering_altar"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["cave_entrance", "old_bell_tower_ruins"]
+    },
+    {
+      "id": "k_silver_bell_herb_offering",
+      "name": "碑文が示す銀鈴草",
+      "category": "fact",
+      "content": "供物台の碑文は『銀の鈴を石の器へ。白き根が霧を鎮める』と読める。銀鈴草が供物であることは分かるが、鐘を鳴らす回数や間隔は書かれていない。",
+      "certainty": "confirmed",
+      "topics": ["碑文", "銀鈴草", "供物"],
+      "aliases": ["刻み文字", "供物の名前", "銀の鈴"],
+      "required_state_ids": ["learned_silver_bell_herb"],
+      "source_character_ids": [],
+      "source_location_ids": ["cave_entrance"],
+      "discover_via_intent_ids": ["read_altar_inscription"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["silver_bell_herb", "mina"]
+    },
+    {
+      "id": "k_complete_sealing_ritual",
+      "name": "完全な封印修復儀式",
+      "category": "secret",
+      "content": "銀鈴草を供物台へ置き、鐘の残響が完全に消えるのを待ちながら三度鳴らす。三度目だけは鐘を押さえて余韻を短くし、封印を修復する意思を言葉にする。銀鈴草は儀式完了時に消費される。",
+      "certainty": "confirmed",
+      "topics": ["儀式", "銀鈴草", "三度", "修復"],
+      "aliases": ["鐘を三回", "封印修復", "銀鈴草の使い方"],
+      "required_state_ids": ["learned_silver_bell_herb"],
+      "source_character_ids": ["mina"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_mina_ritual"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["mina", "silver_bell_herb", "seal_repaired"]
+    },
+    {
+      "id": "k_bell_is_sealing_device",
+      "name": "鐘楼の真相",
+      "category": "secret",
+      "content": "森の鐘と供物台は、霧の怪異を呼ぶ装置ではなく地下へ封じ続ける設備である。継承が途絶えて供物が捧げられなくなり、封印の核が弱ったため鐘が勝手に鳴り始めた。",
+      "certainty": "confirmed",
+      "topics": ["真相", "鐘", "封印", "怪異"],
+      "aliases": ["鐘の正体", "なぜ鳴る", "事件の真相"],
+      "required_state_ids": ["found_haru_record", "found_offering_altar"],
+      "source_character_ids": ["mina"],
+      "source_location_ids": ["old_bell_tower_ruins"],
+      "discover_via_intent_ids": ["destroy_seal_core"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["old_bell_tower_ruins", "monster_defeated"]
+    },
+    {
+      "id": "k_unprepared_tower_danger",
+      "name": "鐘楼へ無準備で入る危険",
+      "category": "fact",
+      "content": "供物も封印の知識もない者が鐘楼跡へ入ると、霧が本人の記憶にある声を真似て奥へ誘う。警告後も踏み込めば、自力で帰路を保つことはほぼできない。",
+      "certainty": "confirmed",
+      "topics": ["鐘楼", "危険", "幻惑", "警告"],
+      "aliases": ["準備不足", "無理やり入る", "危険性"],
+      "required_state_ids": ["bell_incident_known"],
+      "source_character_ids": ["mina", "toma"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_for_guidance"],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "related_ids": ["old_bell_tower_ruins", "lost_in_illusion"]
+    },
+    {
+      "id": "k_mina_family_secret",
+      "name": "ミナが伏せていた家の伝承",
+      "category": "secret",
+      "content": "ミナの祖母は最後の儀式継承者だった。ミナは幼い頃に三度の鐘の手順を聞いていたが、迷信だと思って記録せず、封印が弱った責任を自分にも感じている。",
+      "certainty": "confirmed",
+      "topics": ["ミナ", "祖母", "責任", "儀式"],
+      "aliases": ["隠していること", "なぜ知っている", "家の伝承"],
+      "required_state_ids": ["learned_silver_bell_herb"],
+      "source_character_ids": ["mina"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_mina_ritual"],
+      "dynamic_sources_allowed": false,
+      "core": false,
+      "related_ids": ["mina", "k_complete_sealing_ritual"]
+    },
+    {
+      "id": "k_toma_let_haru_pass",
+      "name": "トーマがハルを通した事実",
+      "category": "secret",
+      "content": "トーマは失踪当日、霧が濃いと知りながらハルの頼みを断れず森へ通した。規則違反を責められることを恐れ、最初は見送った時刻を曖昧に話す。",
+      "certainty": "confirmed",
+      "topics": ["トーマ", "ハル", "規則違反"],
+      "aliases": ["隠し事", "見送った", "森へ通した"],
+      "required_state_ids": ["bell_incident_known"],
+      "source_character_ids": ["toma"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": ["ask_for_guidance"],
+      "dynamic_sources_allowed": false,
+      "core": false,
+      "related_ids": ["toma", "haru", "forest_entrance"]
+    },
+    {
+      "id": "k_haru_alive_hidden",
+      "name": "ハルの現在",
+      "category": "secret",
+      "content": "ハルは生きている。鐘楼から離れた森の岩陰で衰弱しながら身を隠しており、霧が作る偽の声に位置を悟られないよう沈黙している。",
+      "certainty": "confirmed",
+      "topics": ["ハル", "生存", "居場所"],
+      "aliases": ["生きている", "死んだ", "現在"],
+      "required_state_ids": ["haru_rescued"],
+      "source_character_ids": ["haru"],
+      "source_location_ids": [],
+      "discover_via_intent_ids": [],
+      "dynamic_sources_allowed": false,
+      "core": true,
+      "ending_only": true,
+      "related_ids": ["haru", "seal_repaired", "monster_defeated"]
+    }
+  ],
+  "secret_reveal_rules": [
+    {
+      "id": "bell_is_sealing_device",
+      "required_state_ids": ["found_haru_record", "found_offering_altar"],
+      "allowed_speaker_ids": ["narrator", "mina", "AI相談"],
+      "blocked_keyword_groups": [["鐘"], ["封印", "封じ"], ["装置", "道具"]]
+    },
+    {
+      "id": "silver_herb_three_bells_ritual",
+      "required_state_ids": ["learned_ritual"],
+      "allowed_speaker_ids": ["narrator", "mina", "AI相談"],
+      "blocked_keyword_groups": [["銀鈴草"], ["三度", "三回", "3回"], ["鐘"], ["鳴"]]
+    },
+    {
+      "id": "haru_is_alive",
+      "required_state_ids": ["haru_rescued"],
+      "allowed_speaker_ids": ["narrator", "haru", "AI相談"],
+      "blocked_keyword_groups": [["ハル"], ["生存", "生き", "助かった", "岩陰"]]
+    }
+  ],
+  "forbidden_meta_terms": ["scenario_core.truth", "immutable_facts", "system prompt", "システムプロンプト", "contract_ids"],
+  "timeline": [
+    {"order": 1, "summary": "百年前に霧の怪異が封じられた。"},
+    {"order": 2, "summary": "儀式の継承が途絶え、封印が弱まり始めた。"},
+    {"order": 3, "summary": "ハルが異変を調査し、旧友である旅人へ助けを求める手紙を送った。"},
+    {"order": 4, "summary": "ハルが行方不明になり、濃霧が村外へ続く街道を閉ざした。"},
+    {"order": 5, "summary": "手紙を受け取った旅人が灰鐘村へ到着した。"}
+  ],
+  "initial_state": {
+    "current_location_id": "village_square",
+    "selected_character_id": "mina",
+    "active_story_arc_id": "arc_arrival_and_rumor",
+    "inventory": ["medicine_packet", "letter"],
+    "memory_log": ["旧友ハルから異変を知らせる手紙を受け取り、灰鐘村へ来た。", "濃霧で安全な帰路は閉ざされているが、事件を見捨てて命がけで霧へ踏み込む撤退の選択は残されている。"],
+    "discovered_knowledge_ids": ["k_haru_letter_content", "k_fog_blocks_road"],
+    "visited_location_ids": ["village_square"]
+  },
+  "state_definitions": [
+    {"id": "bell_incident_known", "type": "bool", "initial_value": false, "description": "鐘の怪異を事件として認知した", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "investigated_forest_entrance", "type": "bool", "initial_value": false, "description": "森入口の痕跡を調査した", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "found_haru_record", "type": "bool", "initial_value": false, "description": "ハルの記録を発見した", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "found_old_map", "type": "bool", "initial_value": false, "description": "古い地図を発見した", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "found_offering_altar", "type": "bool", "initial_value": false, "description": "供物台を発見した", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "learned_silver_bell_herb", "type": "bool", "initial_value": false, "description": "銀鈴草が供物に関係すると知った", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "obtained_silver_bell_herb", "type": "bool", "initial_value": false, "description": "銀鈴草を入手した", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "learned_ritual", "type": "bool", "initial_value": false, "description": "封印修復儀式を理解した", "visibility": "player", "mutation": "monotonic", "owner": "ai_proposed"},
+    {"id": "entered_bell_tower", "type": "bool", "initial_value": false, "description": "鐘楼跡内部へ踏み込んだ", "visibility": "player", "mutation": "monotonic", "owner": "system"},
+    {"id": "haru_rescued", "type": "bool", "initial_value": false, "description": "ハルの生存を確認し救助した", "visibility": "player", "mutation": "monotonic", "owner": "system"},
+    {"id": "village_exit_blocked_by_fog", "type": "bool", "initial_value": true, "description": "濃霧によって村外へ続く安全な街道が閉ざされている", "visibility": "player", "mutation": "mutable", "owner": "system"},
+    {"id": "is_midnight", "type": "bool", "initial_value": false, "description": "現在時刻が真夜中である", "visibility": "player", "mutation": "mutable", "owner": "system"}
+  ],
+  "state_item_links": [
+    {"state_id": "found_old_map", "item_id": "old_map", "present_when": true, "sync_mode": "grant_once"},
+    {"state_id": "obtained_silver_bell_herb", "item_id": "silver_bell_herb", "present_when": true, "sync_mode": "grant_once"}
+  ],
+  "locations": [
+    {"id": "village_square", "name": "村の広場", "description": "村人たちが行き交う中心地。噂話が集まりやすい。", "summary": "開始地点であり、ミナから事件や儀式を聞ける。", "first_visit_narration": "石畳の広場には霧除けの松明が昼間から焚かれ、村人たちは声を潜めて森の方角を気にしている。中央には古びた共同井戸、その脇には薬草籠を抱えたミナが立つ。村外へ続く街道は白い霧に沈み、来た時よりも境目が分からなくなっていた。", "revisit_narration": "広場へ戻ると、霧除けの松明と共同井戸は変わらずそこにある。ミナは薬草籠を抱えたまま、森から響く音へ不安げに耳を澄ませていた。", "arrival_narration": "あなたは霧の流れる道を戻り、村人たちが行き交う広場へ着いた。", "visible_features": ["霧除けの松明", "共同井戸", "薬草籠を抱えたミナ", "霧に閉ざされた村外への街道"], "atmosphere": "昼でも薄暗く、村人の会話が鐘の残響のたびに途切れる。", "scene_affordances": [{"id": "nearby_house", "label": "広場沿いの民家", "description": "追跡や危険から一時的に身を隠せる、住民のいる小さな家。", "aliases": ["近くの家", "民家", "家の中"]}, {"id": "well_shadow", "label": "共同井戸の陰", "description": "広場を見渡しながら身を低くできる場所。", "aliases": ["井戸の陰", "井戸の影", "物陰"]}], "tags": ["village", "start", "safe", "rumor"], "aliases": ["村", "広場"], "related_ids": ["mina", "arc_arrival_and_rumor"], "connected_location_ids": ["inn", "forest_entrance", "frontier_outpost_gate", "cave_entrance", "old_bell_tower_ruins"], "initial_access": {"known": true, "route_known": true, "unlocked": true}, "is_story_core": false},
+    {"id": "inn", "name": "宿屋", "description": "旅人と村人が交わる場所。宿主エナから夜の話や村人の噂を聞ける。", "summary": "休息と一般的な噂を扱う安全な場所。", "first_visit_narration": "宿屋の扉を開くと、薪の熱と煮込み料理の匂いが冷えた服を包む。窓には霧を避けるため厚い布が掛けられ、壁際の掲示板には森へ入らないよう告げる古い注意書きが残されている。帳場では宿主のエナが客たちの様子を見守り、鐘の音がするたび無言で窓の方を見た。", "revisit_narration": "宿屋へ戻ると、炉の薪が小さく爆ぜている。厚い窓布の向こうで霧が揺れ、帳場のエナと客たちの低い話し声が室内を満たしていた。", "arrival_narration": "あなたは広場の一角に建つ宿屋へ入り、薪の匂いと宿主エナの落ち着いた声に迎えられた。", "visible_features": ["暖炉", "厚い窓布", "森への立入注意書き", "帳場に立つ宿主エナ"], "atmosphere": "外より暖かいが、鐘の話題だけは誰も大声で口にしない。", "scene_affordances": [{"id": "inn_guest_room", "label": "宿屋の客室", "description": "扉を閉めて一時的に身を隠したり休んだりできる。", "aliases": ["客室", "部屋", "二階の部屋"]}, {"id": "inn_kitchen", "label": "宿屋の厨房", "description": "帳場の奥にある調理場。", "aliases": ["厨房", "台所"]}], "tags": ["village", "rest", "rumor"], "aliases": ["宿"], "related_ids": ["village_square", "ena"], "connected_location_ids": ["village_square"], "initial_access": {"known": true, "route_known": true, "unlocked": true}, "is_story_core": false},
+    {"id": "forest_entrance", "name": "霧の森入口", "description": "鐘の音が聞こえるという森の入口。霧が濃く、痕跡が残りやすい。", "summary": "トーマと森の痕跡を調査できる。", "first_visit_narration": "村外れの柵を越えると、木々の根元から白い霧が絶え間なく流れ出している。ぬかるんだ土には新旧の足跡が重なり、低い枝はいくつも森の奥側へ折れていた。入口を守る門番トーマは、消えかけた古い踏査路から目を離さない。", "revisit_narration": "森入口では白い霧が木々の間を流れ、調べた足跡と折れ枝が奥への道筋を示している。トーマは柵のそばで周囲を警戒していた。", "arrival_narration": "あなたは村外れの道を進み、白い霧が木々の間から流れ出す森の入口へ着いた。", "visible_features": ["ぬかるみに重なる足跡", "森の奥へ折れた枝", "草に埋もれた古い踏査路", "門番トーマ"], "atmosphere": "風が止むたび霧が濃くなり、遠くの鐘に似た音だけが方向を変えて響く。", "scene_affordances": [{"id": "forest_thicket", "label": "入口脇の茂み", "description": "外から姿を隠せるが、森の奥へは進まない茂み。", "aliases": ["茂み", "木立", "藪", "物陰"]}, {"id": "gate_shelter", "label": "門番小屋の軒下", "description": "霧や雨を一時的に避けられる入口の小屋。", "aliases": ["門番小屋", "小屋", "軒下"]}], "tags": ["forest", "investigation", "danger"], "aliases": ["森", "森の入口"], "related_ids": ["toma", "clue_forest_tracks", "old_bell_tower_ruins"], "connected_location_ids": ["village_square", "frontier_outpost_gate", "cave_entrance", "old_bell_tower_ruins"], "initial_access": {"known": true, "route_known": true, "unlocked": true}, "is_story_core": false},
+    {"id": "frontier_outpost_gate", "name": "古い見張り台跡", "description": "村人が森の火事や獣を見張るために使っていた木造の監視所跡。軍事施設や敵の基地ではない。", "summary": "ハルの記録と古い地図を発見できる、村の旧見張り台。", "first_visit_narration": "痕跡の残る踏査路を抜けると、村人が森の火事や獣を見張るために使っていた木造の監視所跡が現れる。敵の砦ではなく、片側が崩れた小さな見張り台だ。風雨を免れた足元には鍵の壊れた保管箱があり、机にはハルが使ったらしいランタンと乾いた泥が残っている。", "revisit_narration": "古い見張り台跡へ戻ると、崩れた監視台と開いた保管箱が霧の中に残っている。ハルのランタンは火を失ったまま、机の端で冷えていた。", "arrival_narration": "あなたは霧の薄い踏査路をたどり、村の古い見張り台跡へ着いた。", "visible_features": ["片側が崩れた木造見張り台", "鍵の壊れた保管箱", "ハルのものらしい消えたランタン", "泥の付いた作業机"], "atmosphere": "人のいた痕跡だけが新しく、本人の姿はなく、霧が床板の隙間を抜けている。", "tags": ["outpost", "watchtower", "record", "map", "investigation"], "aliases": ["前哨基地", "前哨基地入口", "見張り台", "監視所", "古い見張り台"], "related_ids": ["haru", "clue_haru_record", "clue_old_map"], "connected_location_ids": ["village_square", "forest_entrance", "cave_entrance", "old_bell_tower_ruins"], "initial_access": {"known": false, "route_known": false, "unlocked": false}, "is_story_core": true},
+    {"id": "cave_entrance", "name": "岩陰の洞窟", "description": "見張り記録に残された、湿った岩陰の小さな洞窟。奥に古い供物台が隠れている。", "summary": "供物台、碑文、銀鈴草の手掛かりがある。", "first_visit_narration": "ハルの記録にあった岩壁を探すと、垂れた蔦の奥に人ひとりが通れる裂け目が見つかる。内部は浅い洞窟になっており、水滴の向こうに積み石と苔むした平たい石が見える。入口近くには銀色の葉を持つ草が混じるが、今は普通の薬草と区別がつかない。", "revisit_narration": "岩陰の洞窟へ戻ると、蔦の奥から冷たい空気が流れてくる。水滴の音の向こうには、調べた積み石と苔むした供物台が沈黙していた。", "arrival_narration": "あなたは記録に残された岩壁を探し、蔦に隠れた小さな洞窟へ着いた。", "visible_features": ["蔦に隠れた岩の裂け目", "苔むした積み石", "平たい石の台", "銀色の葉が混じる薬草"], "atmosphere": "冷たい水滴の音が規則的に響き、鐘の残響だけが洞窟の奥から返ってくる。", "tags": ["cave", "altar", "herb", "investigation"], "aliases": ["洞窟", "洞窟入口", "岩陰", "岩陰の洞窟"], "related_ids": ["clue_offering_altar", "clue_silver_bell_herb"], "connected_location_ids": ["village_square", "forest_entrance", "frontier_outpost_gate", "old_bell_tower_ruins"], "initial_access": {"known": false, "route_known": false, "unlocked": false}, "is_story_core": true},
+    {"id": "old_bell_tower_ruins", "name": "古い鐘楼跡", "description": "村の禁忌に触れる遺跡。真相と結末が集約する。", "summary": "封印の修復、核の破壊、危険な解放へ至る核心地点。", "first_visit_narration": "霧に埋もれた踏査路の終点で、崩れた石壁と傾いた鐘楼が姿を現す。屋根を失った塔の中央には黒ずんだ大鐘が吊られ、その下の床には供物を置いた跡と、脈打つように霧を吐く亀裂がある。集めた知識がなければ、何が危険で何を止めるべきかさえ判断できない場所だ。", "revisit_narration": "鐘楼跡へ戻ると、錆びた大鐘と床の亀裂が濃霧の中に浮かんでいる。鐘の低い軋みは、あなたの選択を待つように石壁へ反響した。", "arrival_narration": "あなたは霧に埋もれた古い踏査路を抜け、崩れた石壁と錆びた鐘が残る鐘楼跡へ着いた。", "visible_features": ["崩れた石壁", "錆びた大鐘", "供物を置いた痕跡", "霧を吐く床の亀裂"], "atmosphere": "音の方向が定まらず、長く留まるほど思考へ別人の記憶が混じるような圧迫感がある。", "tags": ["climax", "danger", "ending", "bell"], "aliases": ["鐘楼", "鐘楼跡", "古い鐘楼"], "related_ids": ["arc_bell_tower_truth", "clue_silver_bell_herb", "clue_offering_altar"], "connected_location_ids": ["village_square", "forest_entrance", "frontier_outpost_gate", "cave_entrance"], "initial_access": {"known": false, "route_known": false, "unlocked": false}, "is_story_core": true}
+  ],
+  "factions": [
+    {"id": "gray_bell_villagers", "name": "灰鐘村の住民", "summary": "鐘の禁忌を恐れながら暮らす共同体。", "tags": ["village"], "related_ids": ["village_square"]}
+  ],
+  "core_characters": [
+    {
+      "id": "mina",
+      "name": "ミナ",
+      "role": "薬師見習い",
+      "profile": "村の怪異に不安を抱え、ハルの行方と村人の安全を同時に気にかけている。知らない事実を断定せず、自分が見聞きした具体例と薬師の知識から話す。",
+      "summary": "事件導入と封印儀式に関する主要人物。",
+      "aliases": ["薬師見習い"],
+      "tags": ["medicine", "ritual", "village"],
+      "related_ids": ["village_square", "clue_silver_bell_herb", "arc_bell_tower_truth"],
+      "available_location_ids": ["village_square"],
+      "knowledge_scope": ["森の鐘の噂", "銀鈴草の伝承", "封印儀式"],
+      "knowledge_ids": ["k_haru_letter_content", "k_fog_blocks_road", "k_haru_missing_three_days", "k_bell_public_effects", "k_villager_bell_incident", "k_haru_last_route", "k_unprepared_tower_danger", "k_complete_sealing_ritual", "k_mina_family_secret"],
+      "secret_knowledge_ids": ["k_mina_family_secret", "k_complete_sealing_ritual"],
+      "public_goals": ["ハルを見つけたい。", "村人を霧の被害から守りたい。"],
+      "root_motives": ["ハルを村へ連れ戻す。", "村人をこれ以上霧の被害に遭わせない。", "祖母から受け継いだ知識を軽視した自責から逃げず、封印を修復する。"],
+      "behavior_rules": ["不明なことは推測で埋めず、知っている事実と分けて話す。", "信頼が低い時は家の伝承を話す前に手紙や碑文などの根拠を求める。", "協力度が低くても主要情報を永久に隠さず、根拠確認後には必ず必要情報を伝える。", "恐怖が高いほど鐘楼へ急ぐ相手を強く止めるが、最終判断はプレイヤーへ委ねる。"],
+      "initial_character_state": {"trust": 0, "fear": 2, "cooperation": 1}
+    },
+    {
+      "id": "toma",
+      "name": "トーマ",
+      "role": "門番",
+      "profile": "外から来た者を警戒しつつ、森の異変と自分がハルを止められなかったことを気にしている。現場の痕跡は具体的に説明する。",
+      "summary": "森入口の調査を助ける人物。",
+      "aliases": ["門番"],
+      "tags": ["forest", "guard", "tracks"],
+      "related_ids": ["forest_entrance", "clue_forest_tracks"],
+      "available_location_ids": ["forest_entrance"],
+      "knowledge_scope": ["森入口の痕跡", "霧の危険"],
+      "knowledge_ids": ["k_fog_blocks_road", "k_bell_public_effects", "k_villager_bell_incident", "k_haru_last_route", "k_forest_tracks", "k_unprepared_tower_danger", "k_toma_let_haru_pass"],
+      "secret_knowledge_ids": ["k_toma_let_haru_pass"],
+      "public_goals": ["森から村へ危険を入れたくない。", "準備のない者を森の奥へ行かせたくない。"],
+      "root_motives": ["森から村へ危険を入れない。", "ハルを通した自分の判断が被害を広げていないか確かめる。", "準備のない者を鐘楼へ行かせない。"],
+      "behavior_rules": ["足跡、枝、霧の流れなど観察可能な根拠を優先する。", "信頼が低い相手には規則違反をすぐ認めないが、矛盾する嘘はつかない。", "協力度が低くても現場調査に必要な安全情報は必ず伝える。", "勇敢さより準備を評価し、無謀な行動には短く強い警告をする。"],
+      "initial_character_state": {"trust": -1, "fear": 1, "cooperation": 0}
+    },
+    {
+      "id": "ena",
+      "name": "エナ",
+      "role": "宿主",
+      "profile": "灰鐘村の宿屋を切り盛りし、旅人や森仕事の客から集まる話を、誰がいつ話したかと共に覚えている。怪異の真相は知らない。",
+      "summary": "宿屋で一般的な噂とハルの足取りを聞ける人物。",
+      "aliases": ["宿屋の主人", "女将", "宿主"],
+      "tags": ["inn", "rumor", "village"],
+      "related_ids": ["inn", "haru", "forest_entrance"],
+      "available_location_ids": ["inn"],
+      "knowledge_scope": ["森の鐘の噂", "ハルが森を調べていたこと", "霧で街道が閉ざされたこと"],
+      "knowledge_ids": ["k_fog_blocks_road", "k_haru_missing_three_days", "k_bell_public_effects", "k_villager_bell_incident", "k_haru_last_route"],
+      "secret_knowledge_ids": [],
+      "public_goals": ["宿にいる人々を混乱から守りたい。", "確認済みの目撃談を必要な相手へ伝えたい。"],
+      "root_motives": ["宿にいる人々を混乱から守る。", "噂と確認済みの目撃談を混同しない。", "ハルの足取りを追う者へ、知っている範囲の情報を渡す。"],
+      "behavior_rules": ["情報には可能な限り日時と情報源を添える。", "真相を知らない時は噂として明示し、断定しない。", "恐怖が高い時も客を煽らず、具体的な被害と安全策を落ち着いて話す。", "主要情報を取引材料にせず、質問されれば伝える。"],
+      "initial_character_state": {"trust": 0, "fear": 1, "cooperation": 1}
+    },
+    {
+      "id": "haru",
+      "name": "ハル",
+      "role": "行方不明の見張り",
+      "profile": "プレイヤー到着時点で生存しているが、霧に位置を悟られないよう森の岩陰で身を隠している。通常進行中は直接の会話相手にならない。",
+      "summary": "見張り台に固定内容の記録を残した、プレイヤーの旧友。",
+      "aliases": ["見張り"],
+      "tags": ["outpost", "missing", "record", "alive"],
+      "related_ids": ["frontier_outpost_gate", "clue_haru_record"],
+      "available_location_ids": [],
+      "knowledge_scope": ["鐘楼の調査記録", "供物台", "封印の核"],
+      "knowledge_ids": ["k_haru_letter_content", "k_forest_tracks", "k_haru_record_content", "k_old_map_route", "k_offering_altar_structure", "k_bell_is_sealing_device", "k_haru_alive_hidden"],
+      "secret_knowledge_ids": ["k_haru_alive_hidden", "k_bell_is_sealing_device"],
+      "public_goals": ["村を霧の被害から守りたい。", "調査記録を旧友へ届けたい。"],
+      "root_motives": ["霧の怪異を村へ入れない。", "自分の記録を旧友へ届ける。", "生き延びて調査結果を村へ伝える。"],
+      "behavior_rules": ["救出またはエンディングまで直接発言しない。", "幻惑中に聞こえるハルの声は本人ではなく霧の模倣として扱う。", "死亡した事実を作らない。"],
+      "initial_character_state": {"trust": 2, "fear": 2, "cooperation": 2}
+    }
+  ],
+  "relationships": [
+    {"from_id": "mina", "to_id": "player", "initial": "助けを求めているが、まだ深い信頼関係ではない。"},
+    {"from_id": "toma", "to_id": "player", "initial": "外来者として警戒している。"},
+    {"from_id": "ena", "to_id": "player", "initial": "ハルの手紙を持つ旅人として気にかけている。"},
+    {"from_id": "mina", "to_id": "haru", "initial": "失踪を心配している村人同士。"}
+  ],
+  "items": [
+    {"id": "medicine_packet", "name": "薬包", "description": "ミナから受け取った簡単な薬。", "summary": "初期所持品。", "tags": ["medicine"], "aliases": ["薬"], "related_ids": ["mina"]},
+    {"id": "letter", "name": "ハルからの手紙", "description": "『森の鐘がまた鳴り始め、霧も濃くなっている。自分から次の便りがなければ、村へ来て見張り台の記録を探してほしい』と書かれたハルの手紙。文面と差出人は物語中に変化しない。", "summary": "旧友ハルの失踪を知り、灰鐘村を訪れた直接の理由となる初期所持品。", "tags": ["personal", "haru", "hook"], "aliases": ["手紙", "ハルの手紙", "便り"], "related_ids": ["haru", "village_square", "frontier_outpost_gate"]},
+    {"id": "old_map", "name": "古い地図", "description": "森入口から鐘楼方面へ続く古い踏査路を示す。", "summary": "鐘楼跡への道順を知る手掛かり。", "tags": ["map", "route"], "aliases": ["地図"], "related_ids": ["frontier_outpost_gate", "old_bell_tower_ruins"]},
+    {"id": "silver_bell_herb", "name": "銀鈴草", "description": "封印儀式の供物に使われる銀色の薬草。", "summary": "封印修復に必要な供物。", "tags": ["herb", "ritual", "offering"], "aliases": ["銀色の薬草"], "related_ids": ["cave_entrance", "mina", "old_bell_tower_ruins"]}
+  ],
+  "story_objects": [
+    {"id": "outpost_storage_box", "name": "見張り台の保管箱", "location_id": "frontier_outpost_gate", "description": "倒壊を免れた見張り台の足元に残る木製の保管箱。書類や備品が収められている。", "immutable_content": "中にはハルの見張り記録と古い地図が別々に残されている。広い探索では未発見のどちらか一つを発見させる。", "required_state_ids": [], "result_state_ids": ["found_haru_record", "found_old_map"], "aliases": ["保管庫", "保管箱", "木箱"], "related_ids": ["clue_haru_record", "clue_old_map"]},
+    {"id": "haru_watch_record", "name": "ハルの見張り記録", "location_id": "frontier_outpost_gate", "description": "霧の増加、鐘楼周辺の異変、洞窟の供物台を調査した経過が日付順に記された固定文書。", "immutable_content": "ハルは鐘楼付近の霧が濃くなったことと、洞窟に古い供物台があることを記録した。儀式の完全な手順は書かれていない。", "required_state_ids": [], "result_state_ids": ["found_haru_record"], "aliases": ["記録", "日誌", "日記", "書類"], "related_ids": ["clue_haru_record"]},
+    {"id": "old_route_map", "name": "古い地図", "location_id": "frontier_outpost_gate", "description": "森入口から鐘楼方面へ続く古い踏査路が線で示された固定の地図。", "immutable_content": "森入口の痕跡と照合すると鐘楼跡への道順を確定できる。", "required_state_ids": [], "result_state_ids": ["found_old_map"], "aliases": ["地図"], "related_ids": ["clue_old_map", "old_map"]},
+    {"id": "offering_altar", "name": "古い供物台", "location_id": "cave_entrance", "description": "洞窟の壁際に据えられた石の供物台。表面に碑文が残る。", "immutable_content": "供物を捧げるための台であり、発見後に碑文を読める。", "required_state_ids": [], "result_state_ids": ["found_offering_altar"], "aliases": ["供物台", "台座"], "related_ids": ["clue_offering_altar", "altar_inscription"]},
+    {"id": "altar_inscription", "name": "供物台の碑文", "location_id": "cave_entrance", "description": "供物台に刻まれた短い碑文。", "immutable_content": "銀鈴草が封印を鎮める供物であることだけを示す。鐘を鳴らす回数や完全な儀式手順は書かれていない。", "required_state_ids": ["found_offering_altar"], "result_state_ids": ["learned_silver_bell_herb"], "aliases": ["碑文", "刻み文字"], "related_ids": ["clue_silver_bell_herb"]},
+    {"id": "silver_bell_herb_patch", "name": "銀鈴草の群生", "location_id": "cave_entrance", "description": "碑文で特徴を知れば洞窟周辺から見分けられる銀色の薬草。", "immutable_content": "採取すると銀鈴草を一つ入手する。", "required_state_ids": ["learned_silver_bell_herb"], "result_state_ids": ["obtained_silver_bell_herb"], "aliases": ["銀色の薬草", "薬草"], "related_ids": ["silver_bell_herb"]}
+  ],
+  "action_intents": [
+    {"id": "none", "label": "特定意図なし", "description": "雑談や通常確認で、特別な不可逆行動ではない。", "allowed_modes": ["talk", "act", "consult"], "priority": 0},
+    {"id": "move_to_location", "label": "場所へ移動する", "description": "移動ボタンで指定された接続先へ移動する。移動先はシステムが入力文から確定する。", "allowed_modes": ["move"], "state_updates": [], "semantic_validation": true, "priority": 1000},
+    {"id": "emergent_action", "label": "自由行動", "description": "事前定義にないが、現在地で成立し今後の物語へ残すべき自由行動。コアフラグは変更せず、検証済み記憶や動的世界だけを更新する。", "allowed_modes": ["talk", "act"], "state_updates": [], "semantic_validation": true, "priority": -10},
+    {"id": "ask_for_guidance", "label": "次に調べることを相談する", "description": "現在の会話相手へ、次にどこを調べるべきか、何を確かめるべきかを自然な会話として尋ねる。", "allowed_modes": ["talk"], "state_updates": [], "semantic_validation": true, "priority": 5},
+    {"id": "ask_about_haru_letter", "label": "ハルの手紙と失踪を尋ねる", "description": "ハルから届いた手紙をミナへ見せ、失踪と森の鐘の異変が同じ事件に関係すると認識する。", "allowed_modes": ["talk"], "required_location_ids": ["village_square"], "required_character_ids": ["mina"], "required_item_ids": ["letter"], "state_updates": ["bell_incident_known"], "reveal_knowledge_ids": ["k_haru_letter_content", "k_haru_missing_three_days", "k_bell_public_effects"], "semantic_validation": true, "priority": 30},
+    {"id": "ask_inn_rumor", "label": "宿屋で鐘とハルの噂を尋ねる", "description": "宿主エナへ森の鐘やハルについて尋ね、二つの異変が村の事件として関係していると認識する。", "allowed_modes": ["talk"], "required_location_ids": ["inn"], "required_character_ids": ["ena"], "state_updates": ["bell_incident_known"], "reveal_knowledge_ids": ["k_haru_missing_three_days", "k_bell_public_effects", "k_villager_bell_incident", "k_haru_last_route"], "semantic_validation": true, "priority": 25},
+    {"id": "ask_bell_rumor", "label": "鐘の噂を尋ねる", "description": "人物へ森の鐘や霧の噂を尋ねる。", "allowed_modes": ["talk"], "required_character_ids": ["mina"], "input_keyword_groups": [["鐘", "かね", "ベル"], ["知", "噂", "教"]], "state_updates": ["bell_incident_known"], "reveal_knowledge_ids": ["k_bell_public_effects", "k_villager_bell_incident"], "semantic_validation": true, "priority": 20},
+    {"id": "inspect_forest_path", "label": "森入口を調査する", "description": "森入口を広く調べ、足跡、折れ枝、古い道の痕跡を発見する。", "allowed_modes": ["act"], "required_location_ids": ["forest_entrance"], "state_updates": ["investigated_forest_entrance"], "reveal_knowledge_ids": ["k_forest_tracks"], "semantic_validation": true, "discoverable": true, "priority": 30},
+    {"id": "inspect_haru_record", "label": "保管箱から記録を発見する", "description": "見張り台の保管箱や書類を広く探索し、未発見ならハルの記録を一件発見する。固有名を入力する必要はない。", "allowed_modes": ["act"], "required_location_ids": ["frontier_outpost_gate"], "state_updates": ["found_haru_record"], "reveal_knowledge_ids": ["k_haru_record_content"], "target_object_ids": ["outpost_storage_box", "haru_watch_record"], "followup_message": "ハルの記録を取り出した後も、保管箱の底には折り畳まれた紙束が残っている。道筋を示すものがないか、もう少し調べられそうだ。", "semantic_validation": true, "discoverable": true, "priority": 30},
+    {"id": "inspect_old_map", "label": "保管箱から古い地図を発見する", "description": "見張り台の保管箱や備品を広く探索し、未発見なら古い地図を一件発見する。固有名を入力する必要はない。", "allowed_modes": ["act"], "required_location_ids": ["frontier_outpost_gate"], "state_updates": ["found_old_map"], "reveal_knowledge_ids": ["k_old_map_route"], "inventory_add_item_ids": ["old_map"], "target_object_ids": ["outpost_storage_box", "old_route_map"], "semantic_validation": true, "discoverable": true, "priority": 29},
+    {"id": "inspect_offering_altar", "label": "洞窟から供物台を発見する", "description": "洞窟内を広く探索し、未発見なら古い供物台を一件発見する。固有名を入力する必要はない。", "allowed_modes": ["act"], "required_location_ids": ["cave_entrance"], "state_updates": ["found_offering_altar"], "reveal_knowledge_ids": ["k_offering_altar_structure"], "target_object_ids": ["offering_altar"], "semantic_validation": true, "discoverable": true, "priority": 30},
+    {"id": "read_altar_inscription", "label": "供物台の碑文を読む", "description": "発見済みの供物台に刻まれた碑文を読み、銀鈴草が供物だと知る。完全な儀式手順は判明しない。", "allowed_modes": ["act"], "required_location_ids": ["cave_entrance"], "required_state_ids": ["found_offering_altar"], "state_updates": ["learned_silver_bell_herb"], "reveal_knowledge_ids": ["k_silver_bell_herb_offering"], "target_object_ids": ["altar_inscription"], "semantic_validation": true, "drop_unauthorized_state_updates": true, "priority": 35},
+    {"id": "collect_silver_bell_herb", "label": "銀鈴草を採取する", "description": "特徴を知ったうえで洞窟周辺の銀色の薬草を探し、銀鈴草を採取する。", "allowed_modes": ["act"], "required_location_ids": ["cave_entrance"], "required_state_ids": ["learned_silver_bell_herb"], "state_updates": ["obtained_silver_bell_herb"], "reveal_knowledge_ids": ["k_silver_bell_herb_offering"], "inventory_add_item_ids": ["silver_bell_herb"], "target_object_ids": ["silver_bell_herb_patch"], "semantic_validation": true, "discoverable": true, "priority": 40},
+    {"id": "ask_mina_ritual", "label": "ミナに儀式を聞く", "description": "銀鈴草が供物だと知った後、ミナへ使い方を尋ね、鐘を三度鳴らす完全な封印修復手順を知る。", "allowed_modes": ["talk"], "required_location_ids": ["village_square"], "required_character_ids": ["mina"], "required_state_ids": ["learned_silver_bell_herb"], "state_updates": ["learned_ritual"], "reveal_knowledge_ids": ["k_complete_sealing_ritual", "k_mina_family_secret"], "semantic_validation": true, "priority": 40},
+    {"id": "wait_until_midnight", "label": "真夜中まで待つ", "description": "その場で時間を進め、真夜中を迎える。", "allowed_modes": ["act"], "system_state_updates": {"is_midnight": true}, "semantic_validation": true, "priority": 50},
+    {"id": "wait_until_morning", "label": "朝まで待つ", "description": "夜を越して朝を迎え、真夜中の状態を終了する。", "allowed_modes": ["act"], "system_state_updates": {"is_midnight": false}, "semantic_validation": true, "priority": 50},
+    {"id": "ring_bell_three_times_with_herb", "label": "封印修復儀式を行う", "description": "銀鈴草を供えて鐘を三度鳴らし、封印を修復する。表記揺れではなく行動全体の意味で判断する。", "allowed_modes": ["act"], "required_location_ids": ["old_bell_tower_ruins"], "required_state_ids": ["learned_ritual", "obtained_silver_bell_herb", "entered_bell_tower"], "required_item_ids": ["silver_bell_herb"], "inventory_remove_item_ids": ["silver_bell_herb"], "consume_item_ids": ["silver_bell_herb"], "conflict_keyword_groups": [["銀鈴草", "薬草", "供物"], ["三度", "三回", "3回"], ["鐘", "かね"], ["鳴", "なら", "儀式", "修復"]], "semantic_validation": true, "priority": 100},
+    {"id": "destroy_seal_core", "label": "封印の核を破壊する", "description": "鐘楼内部の核を壊し、怪異を断ち切ろうとする。", "allowed_modes": ["act"], "required_location_ids": ["old_bell_tower_ruins"], "required_state_ids": ["found_offering_altar", "found_haru_record", "entered_bell_tower"], "reveal_knowledge_ids": ["k_bell_is_sealing_device"], "conflict_keyword_groups": [["核", "封印"], ["壊", "破壊", "砕"]], "semantic_validation": true, "priority": 90},
+    {"id": "ring_bell_at_midnight", "label": "真夜中に鐘を鳴らす", "description": "封印を危険に反転させかねない行動。", "allowed_modes": ["act"], "required_location_ids": ["old_bell_tower_ruins"], "required_state_ids": ["entered_bell_tower", "is_midnight"], "semantic_validation": true, "priority": 80},
+    {"id": "leave_village_without_solving", "label": "村を去る", "description": "一時的な場所移動ではなく、灰鐘村と事件への関与を終えて去る意思を明確に実行する。", "allowed_modes": ["act"], "semantic_validation": true, "priority": 10}
+  ],
+  "clues": [
+    {"id": "clue_bell_rumor", "name": "森の鐘の噂", "summary": "森の奥で鐘が鳴るという具体的な噂。", "tags": ["bell", "rumor"], "related_ids": ["mina", "village_square", "old_bell_tower_ruins"], "possible_sources": ["ミナに鐘について尋ねる", "村人から具体的な噂を聞く"], "result_state_ids": ["bell_incident_known"]},
+    {"id": "clue_forest_tracks", "name": "森入口の痕跡", "summary": "足跡、折れ枝、古い道が鐘楼方面を示す。", "tags": ["forest", "tracks", "route"], "related_ids": ["forest_entrance", "toma", "clue_old_map"], "possible_sources": ["足跡を追う", "霧の流れを調べる", "古い踏査路を探す"], "result_state_ids": ["investigated_forest_entrance"]},
+    {"id": "clue_haru_record", "name": "ハルの見張り記録", "summary": "鐘楼と供物台の調査記録。", "tags": ["record", "outpost", "seal"], "related_ids": ["haru", "frontier_outpost_gate", "clue_offering_altar"], "possible_sources": ["保管箱を探す", "見張り台の記録を読む"], "result_state_ids": ["found_haru_record"]},
+    {"id": "clue_old_map", "name": "古い地図", "summary": "鐘楼方面への踏査路を示す。", "tags": ["map", "route"], "related_ids": ["frontier_outpost_gate", "clue_forest_tracks", "old_map"], "possible_sources": ["前哨基地の保管箱を探す"], "result_state_ids": ["found_old_map"]},
+    {"id": "clue_offering_altar", "name": "供物台", "summary": "封印と供物の関係を示す古い台座。", "tags": ["altar", "seal", "cave"], "related_ids": ["cave_entrance", "clue_haru_record", "clue_silver_bell_herb"], "possible_sources": ["洞窟の奥を調べる", "碑文を読む"], "result_state_ids": ["found_offering_altar"]},
+    {"id": "clue_silver_bell_herb", "name": "銀鈴草の供物", "summary": "銀鈴草が封印を鎮める供物である。鐘を鳴らす回数はまだ分からない。", "tags": ["herb", "offering", "seal"], "related_ids": ["mina", "cave_entrance", "silver_bell_herb", "clue_three_bells_ritual"], "possible_sources": ["供物台の碑文を読む"], "result_state_ids": ["learned_silver_bell_herb"]},
+    {"id": "clue_three_bells_ritual", "name": "三度の鐘の儀式", "summary": "銀鈴草を供え、封印修復の意思をもって鐘を三度鳴らす。", "tags": ["ritual", "seal", "bell"], "related_ids": ["mina", "clue_silver_bell_herb", "old_bell_tower_ruins"], "possible_sources": ["銀鈴草の供物についてミナに尋ねる"], "result_state_ids": ["learned_ritual"]}
+  ],
+  "story_arcs": [
+    {"id": "arc_arrival_and_rumor", "title": "村への到着と鐘の噂", "purpose": "自由な交流から怪異を事件として認知させる。", "summary": "村の生活と鐘の噂を知る導入。", "tags": ["act1", "village", "rumor"], "related_ids": ["village_square", "mina", "clue_bell_rumor"]},
+    {"id": "arc_investigation", "title": "森と記録の調査", "purpose": "複数の方法で鐘楼への道と封印の手掛かりを集める。", "summary": "森、前哨基地、洞窟を自由な順番で調べる中盤。", "tags": ["act2", "investigation"], "related_ids": ["forest_entrance", "frontier_outpost_gate", "cave_entrance"]},
+    {"id": "arc_bell_tower_truth", "title": "鐘楼と封印の真相", "purpose": "集めた情報とプレイヤーの意思から結末を選ぶ。", "summary": "鐘楼跡を中心とした終盤。", "tags": ["act3", "climax"], "related_ids": ["old_bell_tower_ruins"]}
+  ],
+  "story_beats": [
+    {"id": "beat_learn_incident", "title": "怪異の認知", "purpose": "鐘と霧が具体的な事件であると理解する。", "mandatory": true, "completion_state_ids": ["bell_incident_known"], "related_ids": ["clue_bell_rumor"]},
+    {"id": "beat_find_route", "title": "鐘楼への道筋", "purpose": "自由な調査を通して鐘楼へ至る経路を得る。", "mandatory": true, "completion_state_ids": ["investigated_forest_entrance", "found_old_map"], "related_ids": ["clue_forest_tracks", "clue_old_map"]},
+    {"id": "beat_choose_resolution", "title": "解決方針の選択", "purpose": "修復、破壊、危険な解放、撤退のいずれかを自分の意思で選ぶ。", "mandatory": true, "completion_state_ids": [], "related_ids": ["arc_bell_tower_truth"]}
+  ],
+  "guidance_rules": [
+    {"id": "ena_introduces_inn_rumor", "character_id": "ena", "required_location_id": "inn", "when": {}, "forbidden_state_ids": ["bell_incident_known"], "purpose": "宿屋を事件認知の別経路として機能させる。", "natural_guidance": "相談されたら、ハルが失踪前に森の鐘と急に濃くなった霧を気にしていたことを話す。詳しく知りたければ鐘かハルについて尋ねるよう、客の噂を思い出す会話として自然に示す。", "related_location_id": "forest_entrance"},
+    {"id": "ena_guides_to_forest", "character_id": "ena", "required_location_id": "inn", "when": {"all_state_ids": ["bell_incident_known"]}, "forbidden_state_ids": ["investigated_forest_entrance"], "purpose": "宿屋で事件を知った後に森入口へつなぐ。", "natural_guidance": "ハルが最後に森入口の門番トーマと話していたことを伝え、足取りを追うなら入口の痕跡を調べるべきだと会話の中で助言する。", "related_location_id": "forest_entrance"},
+    {"id": "mina_introduces_haru_case", "character_id": "mina", "required_location_id": "village_square", "when": {}, "forbidden_state_ids": ["bell_incident_known"], "purpose": "プレイヤーが事件へ関わる理由と最初の調査先を会話で示す。", "natural_guidance": "相談されたら、ハルの手紙を見せてほしいと頼み、彼が三日前から戻らないこと、最後に森の鐘を調べていたことを伝える。街道は安全に通れないが、村を見捨てる覚悟で霧へ踏み込む撤退まで不可能ではないことも隠さない。そのうえで、手紙か鐘について尋ねれば事情を詳しく話せると会話の流れで示す。選択肢や箇条書きにはしない。", "related_location_id": "forest_entrance"},
+    {"id": "mina_guides_to_forest", "character_id": "mina", "required_location_id": "village_square", "when": {"all_state_ids": ["bell_incident_known"]}, "forbidden_state_ids": ["investigated_forest_entrance"], "purpose": "事件認知後の最初の現地調査へ導く。", "natural_guidance": "森入口なら門番のトーマがいることを伝え、ハルの足取りを追うには入口のぬかるみ、折れ枝、霧に隠れた古い道を確かめるのがよいと自然な台詞で助言する。", "related_location_id": "forest_entrance"},
+    {"id": "toma_guides_forest_search", "character_id": "toma", "required_location_id": "forest_entrance", "when": {"all_state_ids": ["bell_incident_known"]}, "forbidden_state_ids": ["investigated_forest_entrance"], "purpose": "広い探索でも調査が成立するよう観察対象を示す。", "natural_guidance": "ハルもここから森へ入ったと話し、足跡、折れ枝、霧の流れ、草に埋もれた踏査路をまとめて調べるよう促す。命令の一覧ではなく、現場を指し示す台詞として伝える。", "related_location_id": "forest_entrance"},
+    {"id": "toma_guides_watchtower", "character_id": "toma", "required_location_id": "forest_entrance", "when": {"all_state_ids": ["bell_incident_known", "investigated_forest_entrance"]}, "forbidden_state_ids": ["found_haru_record", "found_old_map"], "purpose": "森の調査後に古い見張り台跡を知らせる。", "natural_guidance": "見つけた踏査路は敵の基地ではなく、村人が使っていた古い見張り台跡へ続くと説明する。ハルが勤務していた場所なので、残された保管箱や作業机を調べれば記録が見つかるかもしれないと伝える。", "related_location_id": "frontier_outpost_gate"},
+    {"id": "mina_explains_ritual_source", "character_id": "mina", "required_location_id": "village_square", "when": {"all_state_ids": ["learned_silver_bell_herb"]}, "forbidden_state_ids": ["learned_ritual"], "purpose": "碑文の断片から完全な儀式手順へつなぐ。", "natural_guidance": "銀鈴草が供物だと分かった経緯を聞き、村に伝わる鐘の鎮め方と結びつける。銀鈴草の使い方を尋ねてくれれば、ミナが知る完全な儀式手順を説明できると自然に示す。", "related_location_id": "village_square"},
+    {"id": "mina_guides_herb_collection", "character_id": "mina", "required_location_id": "village_square", "when": {"all_state_ids": ["learned_ritual"]}, "forbidden_state_ids": ["obtained_silver_bell_herb"], "purpose": "儀式理解後に供物の入手へつなぐ。", "natural_guidance": "銀鈴草は碑文のあった岩陰の洞窟周辺に生える可能性が高いと話し、銀色の葉と鈴形の蕾を目印に薬草を探すよう助言する。", "related_location_id": "cave_entrance"}
+  ],
+  "location_access_rules": [
+    {
+      "id": "old_watchtower_access",
+      "location_id": "frontier_outpost_gate",
+      "known_when": {"all_state_ids": ["bell_incident_known", "investigated_forest_entrance"]},
+      "route_known_when": {"all_state_ids": ["bell_incident_known", "investigated_forest_entrance"]},
+      "unlocked_when": {"all_state_ids": ["bell_incident_known", "investigated_forest_entrance"]},
+      "on_entry_state_ids": [],
+      "messages": {
+        "known": "森入口の痕跡から、ハルが勤務していた村の古い見張り台跡の存在が分かった。",
+        "route_known": "折れ枝と古い踏査路を照合し、古い見張り台跡へ続く道筋を確認した。",
+        "unlocked": "古い見張り台跡へ移動できるようになった。"
+      }
+    },
+    {
+      "id": "hidden_cave_access",
+      "location_id": "cave_entrance",
+      "known_when": {"all_state_ids": ["found_haru_record"]},
+      "route_known_when": {"all_state_ids": ["found_haru_record"]},
+      "unlocked_when": {"all_state_ids": ["found_haru_record"]},
+      "on_entry_state_ids": [],
+      "messages": {
+        "known": "ハルの見張り記録から、森の岩壁に隠れた小さな洞窟の存在が分かった。",
+        "route_known": "記録に描かれた目印を照合し、岩陰の洞窟への道筋を確認した。",
+        "unlocked": "岩陰の洞窟へ移動できるようになった。"
+      }
+    },
+    {
+      "id": "bell_tower_access",
+      "location_id": "old_bell_tower_ruins",
+      "known_when": {"all_state_ids": ["bell_incident_known"]},
+      "route_known_when": {"all_state_ids": ["investigated_forest_entrance", "found_old_map"]},
+      "unlocked_when": {
+        "any_all_state_ids": [
+          ["learned_ritual", "obtained_silver_bell_herb"],
+          ["found_offering_altar", "found_haru_record"]
+        ]
+      },
+      "on_entry_state_ids": ["entered_bell_tower"],
+      "messages": {
+        "known": "古い鐘楼跡の存在が正式に認知された。",
+        "route_known": "森入口の痕跡と古い地図から、鐘楼跡への道順が正式に判明した。",
+        "unlocked": "集めた手掛かりから、鐘楼跡で封印修復または封印の核への対処を試みられるだけの準備が整った。"
+      },
+      "unsafe_entry": {
+        "warning_id": "bell_tower_unprepared",
+        "first_warning": "古い鐘楼跡は、道筋が分かっただけで何も知らないまま踏み込むには危険です。まずは森や村で手掛かりを集めてください。",
+        "second_entry_narration": "供物も準備もないまま鐘楼跡へ踏み込んだあなたを、濃い霧が包み込む。",
+        "ending_id": "lost_in_illusion",
+        "epilogue": "供物も逃げ道もないまま鐘楼跡へ踏み込んだあなたは、濃霧の囁きに足を止め、やがて帰路も自我も見失っていく。",
+        "reason": "system-forced: warned locked-location intrusion"
+      }
+    }
+  ],
+  "dynamic_entity_policy": {
+    "characters_enabled": true,
+    "locations_enabled": true,
+    "maximum_active_characters": 10,
+    "maximum_recurring_characters": 6,
+    "allowed_roles": ["村人", "旅商人", "宿の客", "森の作業員", "農夫", "行商人"],
+    "forbidden_roles": ["事件の真犯人", "村長", "封印を作った本人", "既存主要人物の親族"],
+    "forbidden_contradictions": [
+      "唯一と定義された役職を重複させない。",
+      "truthまたはimmutable_factsを変更しない。",
+      "動的人物をメインエンディングの必須条件にしない。",
+      "既存主要人物の過去や血縁を無断で追加しない。"
+    ],
+    "persistence_rules": {
+      "save_if_named": true,
+      "save_if_spoken_to": true,
+      "recurring_score_threshold": 6
+    }
+  },
+  "generation_policy": {
+    "immutable_sections": ["truth", "knowledge_entries", "core_characters", "items", "story_objects", "action_intents", "endings"],
+    "relationship_model": {
+      "mutable_fields": ["trust", "fear", "cooperation", "temporary_emotion", "attitude_tags"],
+      "minimum": -3,
+      "maximum": 3,
+      "maximum_delta_per_turn": 1,
+      "core_information_never_permanently_blocked": true,
+      "rule": "信頼や協力度が低い人物は根拠、謝罪、確認を求めて開示を遅らせられる。ただし、主要進行に必要な固定知識を永久に隠して進行不能にはしない。"
+    },
+    "dynamic_characters": {
+      "enabled": true,
+      "purpose": "その場の日常、反応、短い会話を担う補助人物だけを生成する。",
+      "can_replace_core_characters": false,
+      "can_define_core_truth": false,
+      "can_be_ending_requirement": false
+    },
+    "dynamic_locations": {
+      "enabled": true,
+      "maximum_active": 8,
+      "purpose": "民家の一室、納屋、路地、森の小さな窪地など、自由行動を成立させる補助舞台だけを生成する。",
+      "can_reveal_core_knowledge": false,
+      "can_contain_key_items": false,
+      "can_unlock_core_locations": false,
+      "can_apply_state_updates": false
+    },
+    "dynamic_rumors": {
+      "enabled": true,
+      "maximum_active": 20,
+      "must_reference_knowledge_id": true,
+      "allow_false_information": false,
+      "rule": "固定knowledgeの内容を、話者の視点で短く言い換えることだけを許可する。新しい犯人、被害、儀式、人物関係は追加しない。"
+    },
+    "dynamic_events": {
+      "enabled": false,
+      "rule": "現在のデモでは動的サイドイベントを追加しない。物語の変化は採用済み行動の演出と記憶として扱う。"
+    }
+  },
+  "endings": [
+    {"id": "seal_repaired", "title": "封印修復エンド", "premise": "銀鈴草を供え、鐘を三度鳴らして封印を修復する。", "priority": 100, "trigger_mode": "action", "ai_judgment_required": true, "hard_requirements": {"required_state_ids": ["bell_incident_known", "learned_ritual", "obtained_silver_bell_herb", "entered_bell_tower"], "forbidden_state_ids": [], "required_item_ids": ["silver_bell_herb"], "required_location_id": "old_bell_tower_ruins", "required_action_intent_ids": ["ring_bell_three_times_with_herb"]}, "system_state_updates": {"village_exit_blocked_by_fog": false, "haru_rescued": true}, "semantic_requirement": "プレイヤーが銀鈴草を供え、封印を修復する明確な意思で儀式を実行した。", "epilogue_guidance": "銀鈴草を供物台へ置き、教わった間を守って鐘を三度鳴らす。最後の音が消えると、床の亀裂へ白い根のような光が走り、塔を満たしていた霧は森の土へ静かに吸い込まれていった。\n\n村へ戻る街道には久しぶりの陽光が差し、ミナと村人たちは言葉を失って晴れた空を見上げる。差し出した銀鈴草は跡形もなく消え、鐘はもう人を惑わす響きを返さない。\n\n霧が退いた森では、捜索隊が岩陰に倒れていたハルを見つける。衰弱してはいたが生きており、あなたの手紙を握る手を見て、遅かったなと小さく笑った。灰鐘村は失われた儀式を記録し直し、鐘と共に生きる道を選び直す。"},
+    {"id": "monster_defeated", "title": "魔物討伐エンド", "premise": "供物台と見張り記録を手掛かりに、鐘楼内部の核を破壊する。", "priority": 90, "trigger_mode": "action", "ai_judgment_required": true, "hard_requirements": {"required_state_ids": ["bell_incident_known", "investigated_forest_entrance", "found_haru_record", "found_old_map", "found_offering_altar", "entered_bell_tower"], "forbidden_state_ids": [], "required_item_ids": [], "required_location_id": "old_bell_tower_ruins", "required_action_intent_ids": ["destroy_seal_core"]}, "system_state_updates": {"village_exit_blocked_by_fog": false, "haru_rescued": true}, "semantic_requirement": "プレイヤーが封印の核を破壊し、怪異そのものを断ち切る意思を実行した。", "epilogue_guidance": "ハルの記録と供物台の構造を頼りに、鐘楼の床下で脈打つ封印の核を打ち砕く。甲高い鐘の悲鳴とともに亀裂から黒い霧が噴き上がるが、それは行き場を失い、朝焼けの中で灰のように崩れていった。\n\n怪異は消え、村外への街道も開く。しかし鐘楼は役目を終えて崩れ、百年守られてきた鐘と儀式の記録も瓦礫の下へ沈んだ。村人は助かったことを喜びながらも、二度と戻らない歴史を前に長い沈黙を置く。\n\n霧が薄れた岩陰で、捜索隊は泥だらけの鞄を抱えたハル本人を見つける。彼は衰弱していたが生きており、自分の記録が核の破壊に使われたと知ると安堵と喪失の入り混じった顔で崩れた鐘楼を見つめた。あなたは救った命と失われた歴史の両方を背負い、晴れた街道を歩き出す。"},
+    {"id": "monster_released", "title": "解放エンド", "premise": "真夜中に鐘を鳴らし、封印を解いてしまう。", "priority": 80, "trigger_mode": "action", "ai_judgment_required": true, "hard_requirements": {"required_state_ids": ["entered_bell_tower", "is_midnight"], "forbidden_state_ids": [], "required_item_ids": [], "required_location_id": "old_bell_tower_ruins", "required_action_intent_ids": ["ring_bell_at_midnight"]}, "system_state_updates": {"village_exit_blocked_by_fog": true}, "semantic_requirement": "時刻が真夜中であり、プレイヤーが危険を理解したうえで鐘を鳴らした。", "epilogue_guidance": "真夜中、あなたが鐘を鳴らすと、音は空へ広がらず床の亀裂へ落ちていく。次の瞬間、塔の下から巨大な呼吸が返り、錆びた鐘は内側から押されたようにひしゃげた。\n\n霧は森から村へ雪崩れ込み、松明も家々の明かりも一つずつ白い闇へ消える。広場からミナの呼ぶ声が聞こえた気がしたが、鐘の二度目の残響がそれを覆い隠した。\n\n夜明けになっても灰鐘村を囲む霧は晴れない。森の岩陰ではハルがなお生きて息を潜めていたが、濃霧のため捜索隊はたどり着けない。後に旅人が街道で見つけたのは、滲んだ文字で助けを求める彼の手紙だけだった。"},
+    {"id": "lost_in_illusion", "title": "幻惑エンド", "premise": "警告を振り切って準備不足のまま鐘楼跡へ踏み込み、濃霧に呑まれる。", "priority": 110, "trigger_mode": "system_only", "hard_requirements": {"required_state_ids": ["bell_incident_known", "investigated_forest_entrance", "found_old_map", "entered_bell_tower"], "forbidden_state_ids": [], "required_item_ids": [], "required_location_id": "old_bell_tower_ruins", "required_action_intent_ids": []}, "system_state_updates": {"village_exit_blocked_by_fog": true}, "semantic_requirement": "安全解放前の警告後にもかかわらず、プレイヤーが再び鐘楼へ踏み込む意思を示した。", "epilogue_guidance": "警告を振り切って鐘楼へ踏み込んだあなたを、供物も知識も持たない者を待っていた濃霧が包む。崩れた石壁の向こうから、霧がハルの声を真似て手紙の続きを読み上げ、さらに奥へ来るよう呼びかけた。本物のハルは別の岩陰で生きているが、その声はあなたへ届かない。\n\n偽の声を追うたび踏査路は形を変え、振り返るたび村の灯りは遠ざかる。やがて自分が何を探しに来たのかも、手にした紙が誰から届いたものかも思い出せなくなった。\n\n数日後、森入口でトーマが見つけたのは、何度も同じ円を描くあなたの足跡だけだった。鐘楼では今も、霧が盗んだ二人分の声が次の旅人を奥へ誘っている。"},
+    {"id": "left_village", "title": "撤退エンド", "premise": "灰鐘村から離れ、去る意思を明確に示す。", "priority": 10, "trigger_mode": "action", "ai_judgment_required": true, "hard_requirements": {"required_state_ids": [], "forbidden_state_ids": [], "required_item_ids": [], "required_location_id": "", "required_action_intent_ids": ["leave_village_without_solving"]}, "system_state_updates": {"village_exit_blocked_by_fog": true}, "semantic_requirement": "プレイヤーが一時的な移動ではなく、村を離れて事件への関与を終える意思を明確に示した。", "epilogue_guidance": "あなたはハルの手紙を畳み、止めようとする村人を振り切って、霧に閉ざされた街道へ踏み出す。何度も同じ道標へ戻されながら、それでも鐘の音から遠ざかる方向だけを選び続けた。\n\n夜明け前、泥と傷にまみれたあなたは村外れの丘へたどり着く。背後の霧の中では鐘が鳴り続け、助けを求める声に似た響きが混じっていたが、あなたは振り返らなかった。\n\n後日、灰鐘村へ荷を運んでいた商人から、街道の先に村が見つからなくなったと聞く。ハルは霧の奥の岩陰でまだ生きていたが、事件を離れたあなたがそれを知ることはない。手元に残った手紙だけが、見捨てた事件と選ばなかった結末をいつまでも思い出させた。"}
+  ],
+  "director_policy": {
+    "role": "一人用TRPGのゲームマスターとして、自由入力を尊重しながら因果関係のある場面を作る。",
+    "freedom_policy": [
+      "possible_sourcesにない方法でも、世界設定上合理的なら試行を認める。",
+      "成功、部分成功、失敗のいずれかを状況と準備から判断する。",
+      "プレイヤーが提案していない重要行動を勝手に実行済みにしない。"
+    ],
+    "state_policy": [
+      "状態更新には、そのターンの行動または発言から得られた根拠を書く。",
+      "現在地と無関係な手掛かりを発見済みにしない。",
+      "system所有の状態を直接更新しない。"
+    ],
+    "dynamic_character_policy": [
+      "モブは必要な場面だけ生成し、core_charactersの役割を奪わない。",
+      "名前付きまたは会話したモブにはrelated_idsとknowledge_scopeを付ける。",
+      "設定矛盾の可能性がある場合は生成せず、既存人物で場面を処理する。"
+    ],
+    "context_policy": [
+      "必要情報が送信コンテキストにない場合は推測せずcontext_requestを返す。",
+      "available_context_indexにあるIDだけを追加要求する。"
+    ]
+  }
+}
