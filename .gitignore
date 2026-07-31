@@ -1,21 +1,6 @@
-# Secrets and local environment files
 .env
-server/.env
-
-# Python virtual environments
-.venv/
-server/.venv/
-
-# Python cache files
-__pycache__/
-*.pyc
-*.pyo
-*.pyd
-
-# Godot local/editor generated files
-.godot/
-
-# Local runtime files
-savegame.json
-*.log
-*.tmp
+.env.local
+/.godot/
+/.test_logs/
+/.test_user/
+/tools/godot/

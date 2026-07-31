@@ -238,7 +238,8 @@ func test_real_api_smoke() -> void:
 	var scene := await spawn_main_scene()
 
 	var api_key: String = scene.backend.api_key
-	if api_key.is_empty() or api_key.begins_with("your-api-key"):
+	var normalized_key := api_key.strip_edges().to_lower()
+	if normalized_key.is_empty() or normalized_key.contains("placeholder") or normalized_key.begins_with("your-api-key"):
 		add_note("実 API スモークはスキップしました。.env の API キーが未設定またはプレースホルダです。")
 		await destroy_main_scene(scene)
 		return

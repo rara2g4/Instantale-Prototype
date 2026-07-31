@@ -1,270 +1,345 @@
-# Instantale Prototype
+# AI Story Director Prototype
 
-Godot 4向けの、Instantale(作者: だるまと赤べこ)風AIテキストローグライクRPG最小プロトタイプです。
+このフォルダは、既存の `RPG_AI` とは別思想の新規 Godot プロジェクトです。
+
+既存版:
+
+- システムが story flag と ending 条件を持つ
+- AI は演出と補助判定を担当する
+
+今回の新規版:
+
+- 進行判断AIは、自然文を`行動意図 / 成否 / 対象 / 正式効果ID / 使用知識ID / 人物反応 / エンディング候補`へ解釈する
+- システムは選ばれた効果IDを外部シナリオ定義へ照合し、正式なフラグ・所持品・移動を反映する
+- 正式採用後に、演出AIが`台詞 / 地の文`だけを生成する。演出失敗で進行は巻き戻らない
+- システムは`flags / inventory / discovered knowledge IDs / character states / structured memory / transcript / UI通知 / current location / scene position / ending結果`を保持する
+- **AIには今回公開してよい場所・行動・結末だけを送り、未成立フラグや将来の契約一覧は送らない**
+- つまり`自由な意味解釈と進行判断はAI / 正式効果と整合性はシナリオデータ / 状態反映はシステム / 表現は演出AI`の構成
+
+## フォルダ構成
+
+```text
+project-root/
+├─ ENDING_TEST_SPEC.md
+├─ project.godot
+├─ icon.svg
+├─ README.md
+├─ data/
+│  ├─ scenario_schema.json
+│  └─ scenarios/
+│     └─ gray_bell_village.json
+├─ scenes/
+│  └─ Main.tscn
+├─ scripts/
+│  ├─ Main.gd
+│  ├─ ScenarioLoader.gd
+│  ├─ SaveManager.gd
+│  ├─ ContextSelector.gd
+│  ├─ TurnDecisionValidator.gd
+│  ├─ DynamicWorldValidator.gd
+│  ├─ TurnProposalValidator.gd
+│  ├─ application/
+│  │  └─ TurnCoordinator.gd
+│  ├─ domain/
+│  │  └─ GameRules.gd
+│  └─ infrastructure/
+│     └─ llm/
+│        ├─ LlmConfig.gd
+│        └─ ChatCompletionsClient.gd
+└─ tools/
+   └─ check/
+       ├─ run_godot_test.ps1
+       ├─ godot_check.ps1
+       ├─ godot_debug_llm_infrastructure.ps1
+       ├─ godot_debug_41_regressions.ps1
+       └─ その他の個別回帰テスト
+```
+
+## API接続層
+
+API接続は`scripts/infrastructure/llm/`へ分離しています。
+
+- `LlmConfig.gd`: `.env`と`.env.local`の読み込み、CLIプロキシ／OpenAIの設定差分
+- `ChatCompletionsClient.gd`: HTTPRequest、認証ヘッダー、再試行、中止、応答JSONの抽出
+- `TurnCoordinator.gd`: 1ターンの問い合わせ、検証・修復、キャンセル、演出問い合わせへの切り替え
+- `GameRules.gd`: 検証済み効果、フラグ、所持品、人物状態、移動、場所解放、エンディングの正式反映
+- `Main.gd`: 画面入力、ルール層の呼び出し、結果の表示
+
+接続先を追加・変更する場合は、まず`LlmConfig.gd`へ設定差分を追加します。
+HTTPの共通挙動は`ChatCompletionsClient.gd`だけで変更し、画面やゲーム状態から直接HTTPを操作しません。
+
+現在は次の4つの箱へ分けています。
+
+1. `UI`: `Main.gd`。入力と表示を担当
+2. `Application`: `TurnCoordinator.gd`。1ターンの処理順と中止を担当
+3. `Domain`: `GameRules.gd`。検証済み結果から正式状態を更新
+4. `Infrastructure`: `infrastructure/llm/`。CLIプロキシ／OpenAIとの通信を担当
+
+`Main.gd`には既存テスト互換の関数名を残していますが、正式状態の更新本体は`GameRules.gd`へ委譲します。
+
+## 外部シナリオ
+
+灰鐘村固有の世界、人物、場所、状態、手掛かり、物語段階、エンディング条件は、
+`data/scenarios/gray_bell_village.json`へ分離しています。
+
+`scripts/Main.gd`は`ScenarioLoader.gd`を通してシナリオを読み込み、実行時クラスへ変換します。
+生成AIが将来別シナリオを作る場合も、`data/scenario_schema.json`と同じ契約で出力します。
+
+場所の`known / route_known / unlocked`と危険侵入時の警告・分岐も、
+`location_access_rules`としてシナリオ側に定義しています。
+
+### 変更不可シナリオ台帳
+
+シナリオ形式v3では、TRPGのゲームマスター用資料に相当する情報を次のように分離します。
+
+- `truth`: 事件の真相と絶対に変更しない事実。灰鐘村では「ハルは生存している」こともここに含む
+- `knowledge_entries`: 手紙、証言、被害例、記録、地図、碑文、儀式、秘密の固定本文
+- `core_characters`: 主要人物の秘密ID、根本動機、行動規範、知識範囲
+- `generation_policy`: 動的生成が触れてよい範囲と禁止事項
+
+プレイ中に変化するのは、発見済み`knowledge ID`と、人物ごとの`trust / fear / cooperation`です。
+秘密、動機、知識本文、キーアイテム、核心場所、エンディング条件はセーブ側から変更できません。
+信頼や協力度が低い人物は根拠や確認を求められますが、主要情報を永久に隠して進行不能にはしません。
+
+動的生成は補助人物、補助場所、固定knowledgeに紐づく真実の噂だけを許可します。
+補助場所から核心知識やキーアイテムは取得できず、自由文の動的事実、偽の噂、動的サイドイベントは受理しません。
+
+## セーブ・ロード
+
+中央入力欄の`セーブ / ロード`ボタンは`manual_01`スロットを使用します。
+正常なAIターン確定後は`autosave`スロットにも保存します。
+
+保存先はGodotの`user://saves/<slot_id>/`です。セーブ形式v2では、
+シナリオ原本を内容ハッシュ付きで1回だけ保存し、各ターンは増分チェックポイントとして記録します。
+`manifest.json`を最後に置き換えるため、書き込み途中で終了しても直前の正常世代をロードできます。
+
+```text
+manifest.json                         現在有効な世代、件数、シナリオハッシュ
+scenario_<content-hash>.json          開始時に確定した変更不能なシナリオ原本
+checkpoints/checkpoint_<sequence>.json
+                                      正式状態、動的世界、長期記憶、ログ差分、監査差分
+```
+
+履歴は失わず保存します。50チェックポイントごとに同じ内容を基準点へ圧縮し、
+ロード時間とファイル数がターン数に比例して増え続けないようにしています。
+UIには直近160件を表示し、AIには直近80件から選んだ短期履歴と、関連する長期記憶だけを渡します。
+発見済み知識IDと人物状態も`state_snapshot`へ保存されます。固定の知識本文や人物秘密は
+内容ハッシュ付きシナリオ原本から復元されるため、可変セーブデータには複製しません。
+
+## AIコンテキスト選択
+
+`ContextSelector.gd`は、現在地、会話相手、入力中の名前・別名・タグ、関連IDを点数化し、
+必要な人物・場所・手掛かりだけを詳細コンテキストへ入れます。
+
+実プレイの進行判断では`build_public_decision_context()`を使います。
+送信対象は、現在地の公開描写、現在地にいる会話相手、成立済み状態、所持品、
+認知済みの接続先、現在実行できる行動、現在成立し得る結末、関連記憶だけです。
+
+未認知の場所、false状態の全ID、将来の行動ID・エンディングID、シナリオの真相は送りません。
+古い巨大JSON経路と`available_context_index`は既存回帰テスト互換用に残していますが、
+通常の画面操作からは使用しません。
+
+## 何を試せるか
+
+- 行動種別を `話す / 行動 / 移動 / AI相談` から選ぶ。調査・採取・軽微な動作は`行動`へ統合している
+- 自然文を入力する
+- 進行判断中に中止した場合は入力文を復元する。正式進行後の演出生成を中止した場合は、確定済みの進行を保持して演出なしでターンを完了する
+- AI演出は再試行なし・最大20秒とし、失敗時は代替の物語本文を作らず操作可能な状態へ戻る
+- `デバッグ表示`をONにした時だけ、フラグ、場所ID、直近のAI JSONを確認する
+- フラグ、所持品、システム記録、現在地、会話相手、エンディング結果が UI へ反映される
+
+## JSON の考え方
+
+進行判断AIには、次の小さなJSONだけを返させます。
+
+```json
+{
+  "decision_type": "talk",
+  "intent_id": "ask_bell_rumor",
+  "outcome": "success",
+  "target": {"kind": "character", "id": "mina", "label": "ミナ"},
+  "effect_ids": ["intent:ask_bell_rumor"],
+  "ending_candidate_id": "",
+  "evidence": ["鐘の噂"],
+  "reason": "ミナへ鐘の噂を尋ねている",
+  "needs_clarification": false
+}
+```
+
+採用後、演出AIへ別の契約で問い合わせます。
+
+```json
+{
+  "assistant_reply": {
+    "speaker": "ミナ",
+    "text": "森の奥で鐘のような音がするって、村でも噂になっているよ。"
+  },
+  "narration": "ミナは声を落とし、霧に沈む森の方角へ目を向けた。"
+}
+```
+
+重要なのは、次の4段階に分かれていることです。
+
+- AIが入力文の意味と成否を判断し、入力原文の根拠を`evidence`へ引用する
+- `TurnDecisionValidator.gd`が現在公開された候補、入力モード、対象、効果、結末を検証する
+- システムが`intent_id`に対応するシナリオ定義から正式効果を適用する
+- 採用済み結果だけを演出AIが文章化する
+
+通常の正式場所名が一意に分かる移動は、APIを使わずシステムが同じTurnDecisionを作ります。
+「近くの家に入る」などは、現在地に定義された`scene_affordances`をAIが選び、
+正式な場所を増やさず`scene_position`として保存します。
+
+重要進行は、要約、場所ID、行動ID、関連エンティティID、意味タグを持つ構造化記憶になります。
+却下理由は`ui_notifications`と監査履歴へ保存し、次ターンのAIが読む物語ログへは混ぜません。
+
+例えば `old_bell_tower_ruins` の `known / route_known / unlocked` は、AI の文章や気分ではなく、
+正式フラグの組み合わせからシステムが同期します。
+
+```text
+bell_incident_known
+  -> known = true
+
+investigated_forest_entrance + found_old_map
+  -> route_known = true
+
+route_known + (
+  learned_ritual + obtained_silver_bell_herb
+  or
+  found_offering_altar + found_haru_record
+)
+  -> unlocked = true
+```
+
+`old_bell_tower_ruins` は `route_known = true` になっただけではまだ安全解放されません。
+この段階で向かおうとすると、1回目はシステムが危険警告だけを出して止めます。
+それでももう一度踏み込む意思を示した場合は、システム側の不可逆分岐として幻惑エンドへ進みます。
+
+`ai_judgment_required: true`の通常エンディングは、検証済み行動後にAIが示した候補と、コードが評価する
+`required_flags / forbidden_flags / required_items / required_location / required_action_intent_ids`
+の両方が一致した場合だけ成立します。複数成立時は`priority`が高いものを採用し、
+幻惑だけは2回目の危険侵入で確定する`system_only`分岐です。
+
+例外として `left_village` は、事件認知フラグを要求せず、
+`leave_village_without_solving` の行動意図だけで成立するようにしています。
+
+## .env
+
+このプロジェクト直下へ `.env` または `.env.local` を置いてください。
+`.env.example`を`.env`へコピーし、`AI_PROVIDER`で接続先を切り替えます。
+
+### CLIプロキシ経由
+
+```env
+AI_PROVIDER=cli_proxy
+CLI_PROXY_API_KEY=placeholder-cli-proxy-api-key
+CLI_PROXY_MODEL=gpt-5.4-mini
+CLI_PROXY_BASE_URL=http://127.0.0.1:8317
+CLI_PROXY_ENDPOINT=/v1/chat/completions
+```
+
+### OpenAI APIへ直接接続
+
+```env
+AI_PROVIDER=openai
+OPENAI_API_KEY=placeholder-openai-api-key
+OPENAI_MODEL=gpt-5.6-sol
+OPENAI_BASE_URL=https://api.openai.com
+OPENAI_ENDPOINT=/v1/chat/completions
+```
+
+両方の設定を同じファイルへ書いても構いません。`AI_PROVIDER`で選んだ側だけを使用します。
+`.env.local`は`.env`より後に読み込まれるため、手元だけ接続先を変える用途にも使えます。
+
+APIキー入りの`.env`と`.env.local`はGit管理対象外です。配布版ゲームへOpenAI APIキーを
+同梱すると利用者に取得されるため、この直接接続はローカル開発用です。一般配布時は、
+認証を管理する自前バックエンドまたはCLIプロキシ経由にしてください。
 
 ## 起動
 
-### 別PCでcloneした後の初回セットアップ
+Godot エディタでプロジェクト直下の`project.godot`を開いて実行してください。
 
-Godotは Godot 4.6 でこのプロジェクトフォルダを開いてください。
-
-```powershell
-git clone <repository-url>
-cd instantale
-cd server
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-Copy-Item .env.example .env
-```
-
-OpenAI APIモードを使う場合は、`server/.env` の `OPENAI_API_KEY` を自分のAPIキーに書き換えてください。
-mockモードだけで確認する場合は `USE_MOCK=true` のままで動きます。
-
-初回セットアップ後にサーバーを起動する場合:
+## ヘッドレス起動確認
 
 ```powershell
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+.\tools\check\godot_check.ps1
 ```
 
-2回目以降は、プロジェクト直下の `run_server.bat` で同じサーバーを起動できます。
+このスクリプトは新規プロジェクトをヘッドレスで一度起動し、構文エラーや起動時エラーがないか確認します。
 
-### AIサーバー
-
-FastAPIサーバーは `USE_MOCK` でmockモードとOpenAI APIモードを切り替えます。
-`.env` が無い場合は `USE_MOCK=true` として動くため、今まで通り固定mock JSONを返します。
-
-初回セットアップ:
+API接続層の設定切替とリクエスト形式だけを、実APIを使わず確認:
 
 ```powershell
-cd server
-python -m venv .venv
-.venv\Scripts\activate
-pip install -r requirements.txt
-Copy-Item .env.example .env
+.\tools\check\godot_debug_llm_infrastructure.ps1
 ```
 
-mockモードで使う場合:
-
-```env
-USE_MOCK=true
-DEBUG_RULES=true
-OPENAI_API_KEY=
-OPENAI_MODEL=gpt-5.5
-```
-
-OpenAI APIモードで使う場合:
-
-```env
-USE_MOCK=false
-DEBUG_RULES=true
-OPENAI_API_KEY=your_api_key_here
-OPENAI_MODEL=gpt-5.5
-```
-
-サーバー起動:
+1ターン進行とリクエスト中止の責務分離を確認:
 
 ```powershell
-uvicorn main:app --reload --host 127.0.0.1 --port 8000
+.\tools\check\godot_debug_turn_coordinator.ps1
+.\tools\check\godot_debug_request_cancel.ps1
 ```
 
-疎通確認:
+ゲームルール層の所有権、所持品同期、正式移動、UI/API非依存を確認:
 
 ```powershell
-curl http://127.0.0.1:8000/health
+.\tools\check\godot_debug_game_rules.ps1
 ```
 
-Godotは `project.godot` の `[ai] server_url` に設定されたURLへPOSTします。初期値は `http://127.0.0.1:8000/generate` です。
-FastAPIサーバーのホストやポートを変える場合は、この `server_url` を変更してください。
-Godot側のHTTP通信は60秒でタイムアウトします。通信開始時はゲーム画面のログに「AIが考え中...」と表示し、OpenAI応答待ちのタイムアウト、サーバー未起動、URL間違い、HTTPステータス200以外を分けてエラー表示します。
-Godotから送信された `player_action` と `game_state` は、uvicornを起動しているPowerShellのサーバーログで確認できます。
-`USE_MOCK=true` の場合は固定JSONを返し、`USE_MOCK=false` の場合だけOpenAI APIを呼びます。
-サーバー側では `game_state.location` に応じて `location_rules` を選び、AIにはその場所で出してよい要素、起こり得る出来事、危険度、禁止イベントを渡します。
-`DEBUG_RULES=true` の場合は、Godot画面の「適用中の場所ルール」欄に、サーバーが適用した `location_rules` の一部を表示します。本番で隠す場合は `DEBUG_RULES=false` にします。
+外部シナリオ、コンテキスト選択、セーブ・ロードの統合確認:
 
-送信JSON:
-
-```json
-{
-  "player_action": "森に入って薬草を探す",
-  "game_state": {
-    "hp": 10,
-    "gold": 0,
-    "location": "はじまりの村",
-    "inventory": [],
-    "player_stats": {
-      "max_hp": 20,
-      "attack": 3,
-      "defense": 1,
-      "speed": 1
-    },
-    "current_enemy": null,
-    "encounter_state": null,
-    "game_clear": false,
-    "player_status": "normal",
-    "area_alert_state": "calm",
-    "village_reputation": 0
-  }
-}
+```powershell
+.\tools\check\godot_debug_data_architecture.ps1
 ```
 
-mock応答JSON:
+41課題の中核回帰確認:
 
-```json
-{
-  "narration": "霧が足元を覆い、湿った草の匂いが濃くなる。近くの枝に小さな獣の毛が残っている。",
-  "hp_change": -1,
-  "gold_change": 0,
-  "items_add": ["湿った薬草"],
-  "location": "霧の森",
-  "current_enemy": null,
-  "encounter_state": null,
-  "game_clear": false,
-  "status_updates": {
-    "player_status": null,
-    "area_alert_state": null,
-    "village_reputation": null,
-    "village_reputation_change": 0
-  },
-  "choices": [
-    "薬草を探す",
-    "獣の足跡を追う",
-    "霧の奥を調べる"
-  ],
-  "debug_location_rule": {
-    "location": "はじまりの村",
-    "danger_level": "low",
-    "allowed_topics": ["村人との会話", "宿屋や広場", "簡単な買い物", "霧の森への噂"],
-    "possible_events": ["村人に噂を聞く", "宿屋で休む", "掲示板を調べる", "霧の森へ向かう"]
-  }
-}
+```powershell
+.\tools\check\godot_debug_41_regressions.ps1
 ```
 
-### Godot
+シナリオJSON契約とデモ向け追加課題の回帰確認:
 
-1. Godot 4.6でこのフォルダを開きます。
-2. `scenes/Main.tscn` がメインシーンとして設定されています。
-3. AIサーバーを起動した状態で実行します。
-4. 入力欄に自然言語の行動を入れると、サーバーのJSONがGameStateに反映されます。
-
-## 構成
-
-- `scripts/Main.gd`: 画面の入力、ログ表示、ボタン操作を担当します。
-- `scripts/GameState.gd`: HP、Gold、Location、Inventory、player_stats、current_enemy、encounter_state、player_status、area_alert_state、village_reputation、game_clearの状態を管理します。
-- `scripts/AIClient.gd`: ローカルFastAPIサーバーへHTTP POSTします。Godot側はOpenAI APIキーを扱いません。
-- `server/main.py`: FastAPIのAIサーバーです。`/generate` がmockまたはOpenAI APIのJSONを返します。
-- `server/app/schemas.py`: FastAPIのリクエスト/レスポンス型とAI応答型を定義します。
-- `server/app/services/openai_service.py`: OpenAI API呼び出し処理を担当します。
-- `server/data/location_rules.json`: 場所ごとの `allowed_topics` / `possible_events` / `danger_level` / `forbidden_events` を定義します。
-- `server/data/status_rules.json`: `player_status` ごとの許可行動、制限行動、選択肢候補、状態遷移ルールを定義します。
-- `server/data/enemy_rules.json`: 戦闘で使う敵のHP、攻撃、防御、速度、ドロップを定義します。
-- `server/prompts/game_master.md`: AIゲームマスター用のsystem promptです。
-- `server/requirements.txt`: AIサーバー用のPython依存関係です。
-- `server/.env.example`: `USE_MOCK`、`OPENAI_API_KEY`、`OPENAI_MODEL` の設定例です。
-- `scripts/SaveManager.gd`: `user://savegame.json` へJSON形式でセーブ/ロードします。
-- `scenes/Main.tscn`: 1画面だけのUIシーンです。
-
-## セーブデータ
-
-現在のセーブデータ形式は `version: 1` です。versionが無い古いセーブデータはversion 1相当として読み込みます。GodotのJSON読み込みで `1.0` と解釈された場合もversion 1として扱います。未対応versionや不正なversion形式のセーブデータはロードせず、ゲーム画面のログにエラーを表示します。
-
-```json
-{
-  "version": 1,
-  "hp": 20,
-  "gold": 0,
-  "location": "はじまりの村",
-  "inventory": [],
-  "player_stats": {
-    "max_hp": 20,
-    "attack": 3,
-    "defense": 1,
-    "speed": 1
-  },
-  "current_enemy": null,
-  "encounter_state": null,
-  "player_status": "normal",
-  "area_alert_state": "calm",
-  "village_reputation": 0,
-  "game_clear": false
-}
+```powershell
+.\tools\check\godot_debug_scenario_validation.ps1
+.\tools\check\godot_debug_demo_readiness.ps1
+.\tools\check\godot_debug_high_priority_remaining.ps1
 ```
 
-## AI応答JSONの形
+変更不可シナリオ台帳、人物状態、動的場所・噂の境界確認:
 
-`server/main.py` の `/generate` は、mockモードでもOpenAI APIモードでも次の形のJSONを返します。
-
-```json
-{
-  "narration": "表示する本文",
-  "hp_change": 0,
-  "gold_change": 0,
-  "items_add": [],
-  "location": "はじまりの村",
-  "current_enemy": null,
-  "encounter_state": null,
-  "game_clear": false,
-  "status_updates": {
-    "player_status": null,
-    "area_alert_state": null,
-    "village_reputation": null,
-    "village_reputation_change": 0
-  },
-  "choices": [
-    "周囲を見回す",
-    "近くの人に話しかける",
-    "慎重に先へ進む"
-  ],
-  "debug_location_rule": {
-    "location": "はじまりの村",
-    "danger_level": "low",
-    "allowed_topics": ["村人との会話", "宿屋や広場"],
-    "possible_events": ["村人に噂を聞く", "宿屋で休む"]
-  }
-}
+```powershell
+.\tools\check\godot_debug_scenario_bible.ps1
 ```
 
-`AIClient.gd` がHTTP POSTし、`Main.gd` がレスポンスJSONをパースします。`choices` は「次の行動候補」欄に縦並びのボタンとして表示されます。`debug_location_rule` は `DEBUG_RULES=true` のときだけ「適用中の場所ルール」欄に表示されます。ボタンを押すと文言が入力欄に入り、プレイヤーは編集してから送信できます。`GameState.gd` は従来通り `hp_change` / `gold_change` / `items_add` / `location` を反映し、追加で `current_enemy` / `encounter_state` / `game_clear` / `status_updates` の `player_status` / `area_alert_state` / `village_reputation` / `village_reputation_change` を反映します。
+実APIで導入から封印修復まで20ターン進める通し試験:
 
-`player_status` ごとの行動制限と遷移ルールは `server/data/status_rules.json` にあります。OpenAI APIモードでは現在の `player_status` に対応する `status_rule` だけをAI入力へ渡し、mockモードでも同じ選択肢候補を使います。内部値は `normal` / `restrained` / `imprisoned` / `fugitive` / `hostile` / `combat` / `dead` です。
+```powershell
+.\tools\check\godot_debug_real_story_flow.ps1
+```
 
-## 簡易戦闘
+APIキーが未設定またはプレースホルダの場合、実通信部分は明示的にスキップされます。
 
-プレイヤーの戦闘値は `GameState.player_stats` に保存されます。初期値は `max_hp: 20`、`attack: 3`、`defense: 1`、`speed: 1` です。既存の `hp` は現在HPで、最大HPは `player_stats.max_hp` として扱います。
+Godotの場所は`GODOT_EXE`、PATH、プロジェクト内の`tools/godot/`、既存一時展開版、Downloadsの順に自動検出します。
+プロジェクト内へ置く場合は、Windows版ZIPを展開して`Godot*_console.exe`を`tools/godot/`へ置いてください。このフォルダはGit管理対象外です。
+各テストは専用ログと専用セーブ領域を使い、終了時に削除します。
 
-敵データは `server/data/enemy_rules.json` にあり、現在は `小さな魔物`、`洞窟ゴブリン`、`魔王` を定義しています。戦闘中は `GameState.current_enemy` に敵の現在HPなどが入り、敵がいる間は `player_status` は `combat` として扱われます。
+## デバッグ資料
 
-戦闘開始前には `GameState.encounter_state` に敵の気配を保存できます。霧の森や洞窟で探索すると、まず `enemy_presence` の `detected` 状態になり、choicesは `気配の正体を調べる` / `武器を構える` / `その場を離れる` / `そっと様子を見る` に寄ります。この状態で攻撃や接近を選んだ場合だけ `current_enemy` が作られて戦闘に入ります。`encounter_enemies` が空の場所では通常の敵遭遇は発生しません。
+- [DEBUG_TEST_SPEC.md](DEBUG_TEST_SPEC.md)
+  - 手動・自動デバッグの総合手順
+  - 機能、異常系、保存、UI、性能、実APIの合否基準
+- [ENDING_TEST_SPEC.md](ENDING_TEST_SPEC.md)
+  - 現在の各エンディング条件
+  - 鐘楼跡の開放条件
+  - 行動意図 ID
+  - 撤退エンドの現仕様上の注意点
+- [ISSUE_RESOLUTION.md](ISSUE_RESOLUTION.md)
+  - 洗い出した41課題と修正・検証の対応表
+- [DEMO_READINESS.md](DEMO_READINESS.md)
+  - デモ公開前に追加で見つかった20課題と対応状況
 
-戦闘のHP、ダメージ、勝敗、逃走、ドロップはFastAPI側の通常コードで計算します。OpenAI APIモードでもAIには計算済みの `battle_result` を渡し、AIは描写だけを担当します。戦闘中のchoicesは `攻撃する` / `防御する` / `逃げる` / `敵を観察する` に寄ります。
+## デモ後の拡張
 
-## 仮エンディング
-
-最小実装として、`古い洞窟` から `魔王城` へ進めます。魔王城で `魔王を探す`、`玉座の間へ進む` などを入力すると魔王の気配を検出し、その後に接近・攻撃すると魔王との戦闘に入ります。
-
-魔王のHPが0になるとサーバーは `game_clear: true` を返し、Godot側の `GameState.game_clear` に保存されます。ゲーム画面にはゲームクリア表示が出て、通常のAI送信は止まります。クリア済みセーブをロードした場合も `game_clear` が復元されます。
-
-## 場所ルール
-
-`server/data/location_rules.json` には、まず次の4つの場所の `location_rules` があります。
-
-- `はじまりの村`
-- `霧の森`
-- `古い洞窟`
-- `魔王城`
-
-各場所は `allowed_topics` / `possible_events` / `danger_level` / `forbidden_events` / `encounter_enemies` を持ちます。`はじまりの村` には村人への暴力行為を扱う場所固有の `state_reactions` もあります。mockモードでも現在地と入力内容に応じた返答を返し、OpenAI APIモードでは該当する場所ルールを `server/prompts/game_master.md` のsystem promptと一緒に入力へ含めます。
-
-## 状態ルール
-
-`server/data/status_rules.json` には次の `player_status` ごとのルールがあります。
-
-- `normal`
-- `restrained`
-- `imprisoned`
-- `fugitive`
-- `hostile`
-- `combat`
-- `dead`
-
-各状態は `description` / `allowed_actions` / `restricted_actions` / `choice_suggestions` / `transition_rules` を持ちます。例えば `imprisoned` では食事、買い物、自由移動は成立せず、謝罪、罰金、弁明、脱獄などの行動に寄ります。`fugitive` では宿屋や店の通常利用ができず、`dead` ではロードややり直し以外の行動は成立しません。
+- 動的人物、動的な正式場所、シナリオ生成は現在のデモ範囲外。既存互換コードはあるが通常ターン経路からは生成しない
+- 実APIの100ターン検証はテスト実装済みだが、APIキー未設定環境では自動スキップされる
+- 配布版でセーブ改ざんまで防ぐ場合は、セーブデータ署名を追加する

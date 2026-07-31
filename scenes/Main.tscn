@@ -1,7 +1,6 @@
-[gd_scene load_steps=3 format=3]
+[gd_scene format=3 uid="uid://cpkknk0n5uq51"]
 
-[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main"]
-[ext_resource type="Theme" path="res://themes/retro_rpg_theme.tres" id="2_theme"]
+[ext_resource type="Script" path="res://scripts/Main.gd" id="1_main_script"]
 
 [node name="Main" type="Control"]
 layout_mode = 3
@@ -10,438 +9,345 @@ anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme = ExtResource("2_theme")
-script = ExtResource("1_main")
+script = ExtResource("1_main_script")
 
-[node name="Background" type="ColorRect" parent="."]
+[node name="Root" type="Control" parent="."]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
-color = Color(0, 0, 0, 1)
 
-[node name="MainMargin" type="MarginContainer" parent="."]
+[node name="Background" type="ColorRect" parent="Root"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 16
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 16
+color = Color(0.121569, 0.145098, 0.180392, 1)
 
-[node name="MainHBox" type="HBoxContainer" parent="MainMargin"]
-layout_mode = 2
-theme_override_constants/separation = 16
-
-[node name="LeftGameArea" type="VBoxContainer" parent="MainMargin/MainHBox"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-theme_override_constants/separation = 16
-
-[node name="SceneWindow" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea"]
-layout_mode = 2
-size_flags_vertical = 3
-custom_minimum_size = Vector2(0, 320)
-
-[node name="SceneDisplayArea" type="Control" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-clip_contents = true
-
-[node name="SceneBackdrop" type="ColorRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
-unique_name_in_owner = true
+[node name="Title" type="Label" parent="Root"]
 layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-color = Color(0.0313726, 0.0784314, 0.156863, 1)
-
-[node name="BackgroundTextureRect" type="TextureRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 15
-anchor_right = 1.0
-anchor_bottom = 1.0
-grow_horizontal = 2
-grow_vertical = 2
-mouse_filter = 2
-expand_mode = 1
-stretch_mode = 6
-
-[node name="SceneMessageLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
-unique_name_in_owner = true
-layout_mode = 1
-anchors_preset = 10
-anchor_right = 1.0
 offset_left = 24.0
-offset_top = 20.0
-offset_right = -24.0
-offset_bottom = 58.0
-grow_horizontal = 2
-text = "SCENE"
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-theme_override_font_sizes/font_size = 22
+offset_top = 18.0
+offset_right = 620.0
+offset_bottom = 56.0
+theme_override_font_sizes/font_size = 26
+text = "AI Story Director Prototype"
 
-[node name="SceneOverlayLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+[node name="Subtitle" type="Label" parent="Root"]
+layout_mode = 1
+offset_left = 24.0
+offset_top = 52.0
+offset_right = 760.0
+offset_bottom = 84.0
+text = "AIが進行を提案し、システムがシナリオ条件との整合性を検証して正式状態へ反映します。"
+
+[node name="DebugToggleButton" type="Button" parent="Root"]
 unique_name_in_owner = true
 layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -320.0
-offset_top = -48.0
-offset_right = 320.0
-offset_bottom = 48.0
-grow_horizontal = 2
-grow_vertical = 2
-text = "はじまりの村 背景"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_colors/font_color = Color(1, 1, 1, 1)
-theme_override_font_sizes/font_size = 30
+anchors_preset = 1
+anchor_left = 1.0
+anchor_right = 1.0
+offset_left = -170.0
+offset_top = 18.0
+offset_right = -24.0
+offset_bottom = 52.0
+grow_horizontal = 0
+toggle_mode = true
+text = "デバッグ表示"
 
-[node name="ActorLayer" type="Control" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
+[node name="LeftPanel" type="Panel" parent="Root"]
 unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 1
+offset_left = 20.0
+offset_top = 96.0
+offset_right = 360.0
+offset_bottom = 800.0
+
+[node name="LeftMargin" type="MarginContainer" parent="Root/LeftPanel"]
 layout_mode = 1
 anchors_preset = 15
 anchor_right = 1.0
 anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-mouse_filter = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
 
-[node name="SpeakerTextureRect" type="TextureRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer"]
+[node name="LeftBox" type="VBoxContainer" parent="Root/LeftPanel/LeftMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="SituationTitle" type="Label" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "現在の状況"
+
+[node name="SceneLabel" type="Label" parent="Root/LeftPanel/LeftMargin/LeftBox"]
 unique_name_in_owner = true
-visible = false
+layout_mode = 2
+autowrap_mode = 3
+text = "読み込み中..."
+
+[node name="SpeakerLabel" type="Label" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+text = "会話相手: -"
+
+[node name="LocationsTitle" type="Label" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+layout_mode = 2
+text = "場所一覧"
+
+[node name="LocationList" type="ItemList" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 130)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="CharactersTitle" type="Label" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+layout_mode = 2
+text = "登場キャラクター"
+
+[node name="CharacterList" type="ItemList" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 100)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="EndingTitle" type="Label" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+layout_mode = 2
+text = "エンディング"
+
+[node name="EndingLabel" type="Label" parent="Root/LeftPanel/LeftMargin/LeftBox"]
+unique_name_in_owner = true
+layout_mode = 2
+autowrap_mode = 3
+text = "未到達"
+
+[node name="CenterPanel" type="Panel" parent="Root"]
+custom_minimum_size = Vector2(0, 0)
 layout_mode = 1
-anchors_preset = 6
-anchor_left = 1.0
-anchor_top = 0.5
+offset_left = 376.0
+offset_top = 96.0
+offset_right = 936.0
+offset_bottom = 800.0
+
+[node name="CenterMargin" type="MarginContainer" parent="Root/CenterPanel"]
+layout_mode = 1
+anchors_preset = 15
 anchor_right = 1.0
-anchor_bottom = 0.5
-offset_left = -500.0
-offset_top = -240.0
-offset_right = -80.0
-offset_bottom = 240.0
-grow_horizontal = 0
-grow_vertical = 2
-expand_mode = 1
-stretch_mode = 5
-
-[node name="EnemyTextureRect" type="TextureRect" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -220.0
-offset_top = -220.0
-offset_right = 220.0
-offset_bottom = 220.0
+anchor_bottom = 1.0
 grow_horizontal = 2
 grow_vertical = 2
-expand_mode = 1
-stretch_mode = 5
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
 
-[node name="EnemyPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -240.0
-offset_top = -96.0
-offset_right = 240.0
-offset_bottom = 96.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="EnemyPanelMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer/EnemyPanel"]
+[node name="CenterBox" type="VBoxContainer" parent="Root/CenterPanel/CenterMargin"]
 layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 14
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
 
-[node name="EnemyDisplayLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/ActorLayer/EnemyPanel/EnemyPanelMargin"]
+[node name="LogHeader" type="HBoxContainer" parent="Root/CenterPanel/CenterMargin/CenterBox"]
+layout_mode = 2
+
+[node name="LogTitle" type="Label" parent="Root/CenterPanel/CenterMargin/CenterBox/LogHeader"]
+layout_mode = 2
+size_flags_horizontal = 3
+theme_override_font_sizes/font_size = 18
+text = "進行ログ"
+
+[node name="LatestLogButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/LogHeader"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "ENEMY"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-theme_override_font_sizes/font_size = 28
+disabled = true
+text = "最新へ移動"
 
-[node name="GameClearPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 1
-anchors_preset = 8
-anchor_left = 0.5
-anchor_top = 0.5
-anchor_right = 0.5
-anchor_bottom = 0.5
-offset_left = -360.0
-offset_top = -88.0
-offset_right = 360.0
-offset_bottom = 88.0
-grow_horizontal = 2
-grow_vertical = 2
-
-[node name="GameClearMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/GameClearPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 20
-theme_override_constants/margin_top = 18
-theme_override_constants/margin_right = 20
-theme_override_constants/margin_bottom = 18
-
-[node name="GameClearLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/SceneWindow/SceneDisplayArea/GameClearPanel/GameClearMargin"]
+[node name="LogView" type="RichTextLabel" parent="Root/CenterPanel/CenterMargin/CenterBox"]
 unique_name_in_owner = true
 layout_mode = 2
-text = "GAME CLEAR\n魔王は倒れ、物語は完結した。"
-horizontal_alignment = 1
-vertical_alignment = 1
-autowrap_mode = 3
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-theme_override_font_sizes/font_size = 32
-
-[node name="TextWindow" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 320)
-
-[node name="TextMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 14
-
-[node name="TextVBox" type="VBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin"]
-layout_mode = 2
-theme_override_constants/separation = 10
-
-[node name="TextTitle" type="Label" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
-layout_mode = 2
-text = "MESSAGE"
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-
-[node name="LogView" type="RichTextLabel" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(0, 96)
+size_flags_horizontal = 3
 size_flags_vertical = 3
 bbcode_enabled = false
 scroll_active = true
-scroll_following = true
 selection_enabled = true
 
-[node name="ChoicesPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
-unique_name_in_owner = true
-visible = false
+[node name="InputPanel" type="Panel" parent="Root/CenterPanel/CenterMargin/CenterBox"]
+custom_minimum_size = Vector2(0, 170)
 layout_mode = 2
 
-[node name="ChoicesMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
-
-[node name="ChoicesVBox" type="VBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel/ChoicesMargin"]
-layout_mode = 2
-theme_override_constants/separation = 6
-
-[node name="ChoicesTitle" type="Label" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
-layout_mode = 2
-text = "COMMAND"
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-
-[node name="ChoicesContainer" type="HBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/ChoicesPanel/ChoicesMargin/ChoicesVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="InputPanel" type="PanelContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox"]
-layout_mode = 2
-custom_minimum_size = Vector2(0, 56)
-
-[node name="InputMargin" type="MarginContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel"]
-layout_mode = 2
-theme_override_constants/margin_left = 10
-theme_override_constants/margin_top = 8
-theme_override_constants/margin_right = 10
-theme_override_constants/margin_bottom = 8
-
-[node name="InputRow" type="HBoxContainer" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin"]
-layout_mode = 2
-theme_override_constants/separation = 8
-
-[node name="PromptLabel" type="Label" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
-layout_mode = 2
-text = ">"
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-theme_override_font_sizes/font_size = 22
-
-[node name="InputLine" type="LineEdit" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
-unique_name_in_owner = true
-layout_mode = 2
-size_flags_horizontal = 3
-placeholder_text = "行動を入力"
-
-[node name="SendButton" type="Button" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(96, 0)
-text = "決定"
-
-[node name="SaveButton" type="Button" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(88, 0)
-text = "SAVE"
-
-[node name="LoadButton" type="Button" parent="MainMargin/MainHBox/LeftGameArea/TextWindow/TextMargin/TextVBox/InputPanel/InputMargin/InputRow"]
-unique_name_in_owner = true
-layout_mode = 2
-custom_minimum_size = Vector2(88, 0)
-text = "LOAD"
-
-[node name="StatusWindow" type="PanelContainer" parent="MainMargin/MainHBox"]
-layout_mode = 2
-custom_minimum_size = Vector2(392, 0)
-size_flags_vertical = 3
-
-[node name="StatusMargin" type="MarginContainer" parent="MainMargin/MainHBox/StatusWindow"]
-layout_mode = 2
-theme_override_constants/margin_left = 16
-theme_override_constants/margin_top = 14
-theme_override_constants/margin_right = 16
-theme_override_constants/margin_bottom = 14
-
-[node name="StatusScroll" type="ScrollContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin"]
-layout_mode = 2
-size_flags_horizontal = 3
-size_flags_vertical = 3
-horizontal_scroll_mode = 0
-
-[node name="StatusVBox" type="VBoxContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll"]
-layout_mode = 2
-size_flags_horizontal = 3
-theme_override_constants/separation = 12
-
-[node name="StatusTitle" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-layout_mode = 2
-text = "STATUS"
-horizontal_alignment = 1
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-theme_override_font_sizes/font_size = 24
-
-[node name="LocationLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "LOC: はじまりの村"
-autowrap_mode = 3
-
-[node name="HPLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "HP: 20 / 20"
-
-[node name="GoldLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "GOLD: 0"
-
-[node name="InventoryLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "ITEM: なし"
-autowrap_mode = 3
-
-[node name="PlayerStatusLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "STATUS: 通常"
-
-[node name="AreaAlertLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "ALERT: 平穏"
-
-[node name="VillageReputationLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "REP: 0"
-
-[node name="PlayerStatsLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "ATK/DEF/SPD: 3 / 1 / 1"
-
-[node name="CurrentEnemyLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "ENEMY: なし"
-autowrap_mode = 3
-
-[node name="EncounterLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "ENCOUNTER: なし"
-autowrap_mode = 3
-
-[node name="GameClearStatusLabel" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-layout_mode = 2
-text = "CLEAR: NO"
-theme_override_colors/font_color = Color(0.62, 0.62, 0.62, 1)
-
-[node name="DebugRulesPanel" type="PanelContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox"]
-unique_name_in_owner = true
-visible = false
-layout_mode = 2
-
-[node name="DebugRulesMargin" type="MarginContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel"]
-layout_mode = 2
+[node name="InputMargin" type="MarginContainer" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
 theme_override_constants/margin_left = 8
 theme_override_constants/margin_top = 8
 theme_override_constants/margin_right = 8
 theme_override_constants/margin_bottom = 8
 
-[node name="DebugRulesVBox" type="VBoxContainer" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel/DebugRulesMargin"]
+[node name="InputBox" type="VBoxContainer" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 6
+
+[node name="ActionRow" type="HBoxContainer" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox"]
 layout_mode = 2
 theme_override_constants/separation = 6
 
-[node name="DebugRulesTitle" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
-layout_mode = 2
-text = "RULE DEBUG"
-theme_override_colors/font_color = Color(1, 1, 0.658824, 1)
-
-[node name="DebugRulesText" type="Label" parent="MainMargin/MainHBox/StatusWindow/StatusMargin/StatusScroll/StatusVBox/DebugRulesPanel/DebugRulesMargin/DebugRulesVBox"]
+[node name="ActionModeLabel" type="Label" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/ActionRow"]
 unique_name_in_owner = true
 layout_mode = 2
-text = ""
+text = "行動: 話す"
+
+[node name="TalkModeButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "話す"
+
+[node name="ActModeButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "行動"
+
+[node name="MoveModeButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "移動"
+
+[node name="ConsultModeButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/ActionRow"]
+unique_name_in_owner = true
+layout_mode = 2
+toggle_mode = true
+text = "AI相談"
+
+[node name="InputLine" type="LineEdit" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox"]
+unique_name_in_owner = true
+layout_mode = 2
+placeholder_text = "入力してください"
+
+[node name="SendRow" type="HBoxContainer" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox"]
+layout_mode = 2
+theme_override_constants/separation = 6
+
+[node name="SendButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/SendRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "送信"
+
+[node name="RetryButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/SendRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "再試行"
+
+[node name="CancelButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/SendRow"]
+unique_name_in_owner = true
+visible = false
+layout_mode = 2
+text = "中止"
+
+[node name="SaveButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/SendRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "セーブ"
+
+[node name="LoadButton" type="Button" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/SendRow"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "ロード"
+
+[node name="StatusLabel" type="Label" parent="Root/CenterPanel/CenterMargin/CenterBox/InputPanel/InputMargin/InputBox/SendRow"]
+unique_name_in_owner = true
+layout_mode = 2
+size_flags_horizontal = 3
 autowrap_mode = 3
-theme_override_font_sizes/font_size = 15
+text = "待機中"
+
+[node name="RightPanel" type="Panel" parent="Root"]
+custom_minimum_size = Vector2(0, 0)
+layout_mode = 1
+offset_left = 952.0
+offset_top = 96.0
+offset_right = 1340.0
+offset_bottom = 800.0
+
+[node name="RightMargin" type="MarginContainer" parent="Root/RightPanel"]
+layout_mode = 1
+anchors_preset = 15
+anchor_right = 1.0
+anchor_bottom = 1.0
+grow_horizontal = 2
+grow_vertical = 2
+theme_override_constants/margin_left = 10
+theme_override_constants/margin_top = 10
+theme_override_constants/margin_right = 10
+theme_override_constants/margin_bottom = 10
+
+[node name="RightBox" type="VBoxContainer" parent="Root/RightPanel/RightMargin"]
+layout_mode = 2
+size_flags_horizontal = 3
+size_flags_vertical = 3
+theme_override_constants/separation = 8
+
+[node name="FlagsTitle" type="Label" parent="Root/RightPanel/RightMargin/RightBox"]
+unique_name_in_owner = true
+layout_mode = 2
+theme_override_font_sizes/font_size = 18
+text = "フラグ"
+
+[node name="FlagList" type="ItemList" parent="Root/RightPanel/RightMargin/RightBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 180)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="InventoryTitle" type="Label" parent="Root/RightPanel/RightMargin/RightBox"]
+layout_mode = 2
+text = "所持品"
+
+[node name="InventoryList" type="ItemList" parent="Root/RightPanel/RightMargin/RightBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 110)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="MemoryTitle" type="Label" parent="Root/RightPanel/RightMargin/RightBox"]
+layout_mode = 2
+text = "旅の記録"
+
+[node name="MemoryList" type="ItemList" parent="Root/RightPanel/RightMargin/RightBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 120)
+layout_mode = 2
+size_flags_vertical = 3
+
+[node name="JsonTitle" type="Label" parent="Root/RightPanel/RightMargin/RightBox"]
+unique_name_in_owner = true
+layout_mode = 2
+text = "直近の AI JSON"
+
+[node name="DebugLabel" type="RichTextLabel" parent="Root/RightPanel/RightMargin/RightBox"]
+unique_name_in_owner = true
+custom_minimum_size = Vector2(0, 150)
+layout_mode = 2
+size_flags_vertical = 3
+scroll_active = true
+selection_enabled = true

@@ -50,16 +50,16 @@ func test_opening_explains_dangerous_retreat(scene) -> void:
 func test_cancel_during_decision_restores_input(scene) -> void:
 	cancel_completion_count = 0
 	var completion_callable := Callable(self, "_on_cancel_completion_emitted")
-	if not scene.api_http_request.request_completed.is_connected(completion_callable):
-		scene.api_http_request.request_completed.connect(completion_callable)
+	if not scene.backend.http_request.request_completed.is_connected(completion_callable):
+		scene.backend.http_request.request_completed.connect(completion_callable)
 	scene.set_action_mode("talk")
-	scene.request_is_running = true
-	scene.active_request_id = "req_cancel_decision"
-	scene.active_request_phase = "decision"
-	scene.pending_player_input = "鐘についてもう少し考える"
-	scene.pending_action_mode = "talk"
-	scene.pending_decision = {}
-	scene.pending_turn_applied = false
+	scene.turn_coordinator.request_is_running = true
+	scene.turn_coordinator.active_request_id = "req_cancel_decision"
+	scene.turn_coordinator.active_request_phase = "decision"
+	scene.turn_coordinator.pending_player_input = "鐘についてもう少し考える"
+	scene.turn_coordinator.pending_action_mode = "talk"
+	scene.turn_coordinator.pending_decision = {}
+	scene.turn_coordinator.pending_turn_applied = false
 	# 実通信の代わりに「通信待機中」の状態を作り、
 	# 中止時に待機解除シグナルまで発火するか確認します。
 	scene.backend.request_in_flight = true
@@ -68,7 +68,7 @@ func test_cancel_during_decision_restores_input(scene) -> void:
 
 	scene._on_cancel_pressed()
 
-	if scene.request_is_running or not scene.active_request_id.is_empty():
+	if scene.turn_coordinator.request_is_running or not scene.turn_coordinator.active_request_id.is_empty():
 		findings.append("進行判断を中止しても通信中状態が解除されません。")
 	if not scene.input_line.editable or scene.send_button.disabled:
 		findings.append("進行判断を中止しても入力操作が復旧しません。")
@@ -80,8 +80,8 @@ func test_cancel_during_decision_restores_input(scene) -> void:
 		findings.append("進行判断を中止しても通信待機状態が残っています。")
 	if cancel_completion_count != 1:
 		findings.append("進行判断の中止時に通信待機を解除する完了通知が発火しません。")
-	if scene.api_http_request.request_completed.is_connected(completion_callable):
-		scene.api_http_request.request_completed.disconnect(completion_callable)
+	if scene.backend.http_request.request_completed.is_connected(completion_callable):
+		scene.backend.http_request.request_completed.disconnect(completion_callable)
 
 
 # ----------------------------------------------------------
@@ -91,12 +91,12 @@ func test_cancel_during_presentation_keeps_state_without_fallback(scene) -> void
 	var start_turn: int = scene.session.turn_count
 	var start_log_size: int = scene.session.transcript.size()
 	scene.retry_button.visible = false
-	scene.request_is_running = true
-	scene.active_request_id = "req_cancel_presentation"
-	scene.active_request_phase = "presentation"
-	scene.pending_player_input = "こんにちは"
-	scene.pending_action_mode = "talk"
-	scene.pending_decision = {
+	scene.turn_coordinator.request_is_running = true
+	scene.turn_coordinator.active_request_id = "req_cancel_presentation"
+	scene.turn_coordinator.active_request_phase = "presentation"
+	scene.turn_coordinator.pending_player_input = "こんにちは"
+	scene.turn_coordinator.pending_action_mode = "talk"
+	scene.turn_coordinator.pending_decision = {
 		"decision_type": "talk",
 		"intent_id": "ask_about_haru_letter",
 		"outcome": "success",
@@ -107,10 +107,10 @@ func test_cancel_during_presentation_keeps_state_without_fallback(scene) -> void
 		"reason": "回帰テスト",
 		"needs_clarification": false
 	}
-	scene.pending_turn_applied = true
+	scene.turn_coordinator.pending_turn_applied = true
 	scene.session.last_director_payload = {
 		"_request_id": "req_cancel_presentation",
-		"turn_decision": scene.pending_decision.duplicate(true)
+		"turn_decision": scene.turn_coordinator.pending_decision.duplicate(true)
 	}
 	scene.send_input_enabled(false)
 

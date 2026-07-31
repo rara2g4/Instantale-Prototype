@@ -1,4 +1,4 @@
-param(
+﻿param(
     [string]$ScriptPath = "",
     [Parameter(Mandatory = $true)][string]$TestName,
     [Parameter(Mandatory = $true)][string]$SuccessMarker
@@ -14,13 +14,16 @@ if (Get-Variable -Name PSNativeCommandUseErrorActionPreference -ErrorAction Sile
 # 個人PC固有の絶対パスを持たず、各実行に専用ログとセーブ領域を割り当てます。
 # ==========================================================
 
+$projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
+
 function Resolve-GodotExecutable {
     # ----------------------------------------------------------
     # 優先順:
     # 1. GODOT_EXE環境変数
     # 2. PATH上のgodot/godot4
-    # 3. 既存の一時展開版
-    # 4. Downloads内のGodotコンソール版
+    # 3. プロジェクト内 tools/godot
+    # 4. 既存の一時展開版
+    # 5. Downloads内のGodotコンソール版
     # ----------------------------------------------------------
 
     if ($env:GODOT_EXE -and (Test-Path -LiteralPath $env:GODOT_EXE)) {
@@ -30,6 +33,15 @@ function Resolve-GodotExecutable {
         $command = Get-Command $commandName -ErrorAction SilentlyContinue
         if ($command) {
             return $command.Source
+        }
+    }
+    $projectGodotDirectory = Join-Path $projectRoot "tools\godot"
+    if (Test-Path -LiteralPath $projectGodotDirectory) {
+        $projectCandidate = Get-ChildItem -LiteralPath $projectGodotDirectory -Filter "Godot*_console.exe" -File -ErrorAction SilentlyContinue |
+            Sort-Object Name -Descending |
+            Select-Object -First 1
+        if ($projectCandidate) {
+            return $projectCandidate.FullName
         }
     }
     $tempCandidate = Get-ChildItem -Path $env:TEMP -Filter "Godot*_console.exe" -File -Recurse -ErrorAction SilentlyContinue | Select-Object -First 1
@@ -46,7 +58,6 @@ function Resolve-GodotExecutable {
     throw "Godot executable was not found. Set the GODOT_EXE environment variable."
 }
 
-$projectRoot = Split-Path -Parent (Split-Path -Parent $PSScriptRoot)
 $godotExe = Resolve-GodotExecutable
 $testLogRoot = Join-Path $projectRoot ".test_logs"
 $testUserParent = Join-Path $projectRoot ".test_user"

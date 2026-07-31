@@ -99,13 +99,16 @@ AIの文章がテスト手順と完全一致しなくても、意味が妥当で
 プロジェクト直下の`.env`へ次を設定します。
 
 ```env
+AI_PROVIDER=cli_proxy
 CLI_PROXY_API_KEY=<有効なAPIキー>
 CLI_PROXY_MODEL=<使用モデル>
 CLI_PROXY_BASE_URL=http://127.0.0.1:8317
 CLI_PROXY_ENDPOINT=/v1/chat/completions
 ```
 
-`CLI_PROXY_API_KEY=your-api-key-1`のようなプレースホルダーの場合、実API 100ターン試験は自動的にスキップされます。
+OpenAI APIへ直接接続して試験する場合は、READMEのOpenAI設定を使い、
+`AI_PROVIDER=openai`と`OPENAI_API_KEY`を設定します。
+APIキーが未設定または`placeholder`を含む場合、実API 100ターン試験は自動的にスキップされます。
 
 ### 5.3 テスト開始前の共通確認
 
@@ -356,4 +359,3 @@ Godotバージョン:
 |---|---|---|---|---|---|
 | 例: AUTO-01 | 2026-07-22 |  | PASS / FAIL / SKIP |  |  |
 |  |  |  |  |  |  |
-
